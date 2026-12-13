@@ -1,0 +1,2144 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,mathtools,amsthm,booktabs}
+\usepackage[margin=26mm,headheight=14pt]{geometry}
+\usepackage{microtype,xcolor,enumitem,fancyhdr}
+\definecolor{ink}{HTML}{173B54}
+\definecolor{link}{HTML}{12597A}
+\usepackage[colorlinks,linkcolor=link,citecolor=link,urlcolor=link,
+ pdftitle={Lattice Isomorphism via Positive Inner Products},pdfauthor={},
+ bookmarksnumbered=true]{hyperref}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Iso}{Iso}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\Stab}{Stab}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\poly}{poly}
+\newcommand{\Span}{\operatorname{span}_{\Q}}
+\newcommand{\Min}{\operatorname{Min}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\setlist{itemsep=3pt,topsep=5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}Lattice Isomorphism via Positive Inner Products}
+\fancyhead[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\small\sffamily\color{link} RESEARCH MANUSCRIPT \quad / \quad DECEMBER 2026\par}
+  \vspace{12pt}
+  {\LARGE\bfseries\color{ink} Lattice Isomorphism via Positive Inner Products\par}
+\end{center}
+\begin{abstract}
+Given two positive definite rational Gram matrices of rank $n$ and
+total bit length $B$, we give a classical randomized algorithm for
+lattice isomorphism using $2^{3n/2+o(n)}\poly(B)$ bit operations.
+It verifies every integral isometry it returns and recovers generators
+of the automorphism group with high probability.
+A single rank threshold controls both the span of strictly closer
+neighbours and the dimension needed to continue the recursion.
+For projections that continue the chain, the successive cosines are
+bounded by $1/2,1/3,1/4,\ldots$ even across orthogonal splits.
+We combine this estimate with two independent sample pools,
+a flag in a known finite rational group, and transport of full-rank
+sublattices. The numerical estimates use elementary inequalities and
+short tables of rational bounds.
+\end{abstract}
+
+\section{The comparison problem}\label{sec:intro}
+The lattice with Gram matrix $G$ is $\Z^n$ with inner product
+$\langle x,y\rangle_G=x^{\mathsf T}Gy$. Its integral isometries to
+a second lattice form the set
+\begin{equation}\label{eq:iso}
+ \Iso(G_1,G_2)=\{U\in\GL_n(\Z): U^{\mathsf T}G_2U=G_1\}.
+\end{equation}
+For example, the following change of basis sends the source basis
+vectors to $p,q-p$ in the target basis $p,q$.
+\[
+ G_1=\begin{pmatrix}2&1\\1&2\end{pmatrix},\qquad
+ G_2=\begin{pmatrix}2&3\\3&6\end{pmatrix},\qquad
+ U=\begin{pmatrix}1&-1\\0&1\end{pmatrix}.
+\]
+If a solution $U$ exists, the entire set is the coset $U\Aut(G_1)$,
+where $\Aut(G)=\Iso(G,G)$. For $G=I_n$ the signed permutations alone
+give $2^n n!$ solutions. We describe the group by generators.
+
+\begin{theorem}\label{thm:main}
+Let $G_1,G_2$ be symmetric positive definite rational matrices of order
+$n$, with total binary input length $B$. A classical randomized algorithm
+using
+\[
+                   2^{3n/2+o(n)}\poly(B)
+\]
+bit operations rejects every nonisomorphic pair and finds an element
+of \eqref{eq:iso} with probability at least $2/3$ whenever the set is
+nonempty. Within the same bound it can return elements of $\Aut(G_1)$
+which generate the full group with probability $1-2^{-\Omega(n)}$.
+\end{theorem}
+
+\paragraph{Why the rank threshold matters.}
+For a chosen vector $x$, points of a shortest layer with one fixed
+inner product against $x$ remain equidistant from the origin after
+projecting off $x$. On a large set we seek a class whose projection
+retains at least half the current dimension. In a call of rank $d$ we
+use a positive inner product only if all strictly higher neighbours
+in any row, together with the centre of that row, span less than $d/5$
+dimensions. We also end the chain as soon as its rank falls to $d/5$.
+Thus the next retained high-rank class cannot lie among those strict
+neighbours when pulled back. This forces the next cosine $b$ to satisfy
+$b\le a/(1+a)$ if the preceding one was $a$. The rank $d$ in both tests
+stays fixed for the whole chain.
+
+Splitting the space introduces two other costs. The first is the
+choice of a compatible ordering of projection classes. We only need a
+pair of consecutive spaces in a flag at the first rank crossing.
+The second is the compatibility of the local maps on the integral
+lattice. We retain the projected groups until the full-rank sublattice
+in their direct sum has been matched.
+
+\paragraph{Context and proof outline.}
+Short-vector constraints enter the isometry algorithm of Plesken
+and Souvignier~\cite{ps}. Characteristic vector sets and graph
+canonization give canonical forms for positive definite
+matrices~\cite{dshv}. Haviv and Regev~\cite{hr} obtain an
+$n^{O(n)}\poly(B)$ algorithm listing all isometries.
+Aggarwal, Jiang, Li and Liu~\cite{ajll} use collisions between
+two pools of samples to list all isometries in $n^{n+o(n)}\poly(B)$
+time. In our recursion the next sampling distribution can depend on
+a group returned by a batch of earlier requests. We stop at
+each such request, recover the group and then sample afresh.
+This lets us combine compatible partial maps through their stabilizers. Sections~\ref{sec:batch}
+and~\ref{sec:geometry} describe the sampling and the geometric
+recursion. Sections~\ref{sec:flags}--\ref{sec:glue} give the requisite
+finite group algorithms. Section~\ref{sec:rate} bounds the cost along
+a branch. Section~\ref{sec:scalars} proves the numerical estimates.
+Section~\ref{sec:finish} sums the tree and proves the theorem.
+
+\section{Batches, witnesses and shortest layers}\label{sec:batch}
+We view $(\Z^n,G)$ as a lattice in its rational span with inner product
+$x^{\mathsf T}Gy$. Orthogonal complements and projections $\pi_E$ below
+refer to this metric. All subspaces used for lattice operations are
+rational. A common denominator clears both input forms without changing
+\eqref{eq:iso}. Logarithms are binary unless written $\ln$. A call carries its basis maps so that a computed isometry can
+be transported between coordinate systems.
+
+\paragraph{Common representatives.}
+For a batch of $M$ lattices $P_i$ of rank $s$, return a partition into
+classes, an integral isometry $f_i:P_i\to R$ to a representative of its
+class, and generators of a subgroup $J\le\Aut(R)$. An ordinary
+(unmarked) call must group exactly the isometric lattices and return their
+full group. An inherited mark is a finite list or set of rational vectors
+with its specified colours. A marked call must put $P_i,P_j$ in the same
+class for every mark-preserving isometry $h$ and ensure
+\begin{equation}
+                    f_jh f_i^{-1}\in J.                 \label{eq:contract}
+\end{equation}
+It may group isometric underlying lattices whose marks differ. Every
+reported $f_i$ and group generator remains a genuine underlying
+isometry. Each input keeps its own marked rows when making subsequent
+geometric decisions. Per-input time bounds permit a factor
+$\poly(B,\log(2M),\log(1/\varepsilon))$ for failure probability $\varepsilon$.
+
+\paragraph{How choices are compared.}
+For a fixed true isometry, two lists of choices have the same law
+after moving the first list by that isometry. We need only one
+matching pair. The following bound allows arbitrary outcome probabilities.
+
+\begin{lemma}[Two sample pools]\label{lem:birthday}
+For two independent pools of $k\ge\sqrt M$ draws from the same unknown
+distribution supported on at most $M$ outcomes, the probability of a
+cross-pool match is at least $1/4$.
+\end{lemma}
+\begin{proof}
+Write $p_i$ for the probabilities, $q=\sum p_i^2\ge1/M$, and $Z$ for
+the number of matching ordered pairs of samples. Then
+$\mathbb EZ=k^2q$. In its second moment, two distinct pairs sharing
+one sample have expectation $\sum p_i^3\le q^{3/2}$. Disjoint pairs
+have expectation $q^2$. It follows that
+\[
+ \mathbb EZ^2\le k^2q+2k^3q^{3/2}+k^4q^2
+               \le4(\mathbb EZ)^2 .
+\]
+Cauchy--Schwarz applied to $Z\mathbf1_{Z>0}$ proves the claim.
+\end{proof}
+
+\begin{lemma}[Merging records]\label{lem:merge}
+Suppose two occurrences of objects $i,j$ have a common label.
+Write $u_i,u_j$ for their maps to its representative. If
+$u_jhu_i^{-1}$ belongs to its reported group, merging the records
+preserves $h$ in the sense of \eqref{eq:contract}.
+The time is linear in the record count up to factors polynomial
+in the rank, matrix bit lengths and logarithm of the count.
+\end{lemma}
+\begin{proof}
+A record gives a common label, an integral isometry to its labelled
+lattice, and the stabilizer there. Each repeated occurrence is connected
+to the first occurrence of its label, recording the induced isometry as
+an edge. A spanning tree in each component gives maps $f_i$ from objects
+to a root $R$. For an edge $e:i\to j$ store $f_j e f_i^{-1}$ at $R$.
+Add the conjugates of the leaf groups. The resulting group generates
+exactly the maps represented by closed walks with local stabilizers.
+Inserting the tree paths cancels all intermediate transports in any such
+walk. This takes time proportional to the leaf records up to polynomial
+factors. If two paths agree under $h$, their leaf maps conjugate $h$ into
+the recorded leaf stabilizer. Hence the coset recovered at the root
+contains $h$. Repeating a label never requires a quadratic list of edges.
+
+\end{proof}
+
+\paragraph{Amplification and compression.}
+Use two independent pools on each object, including for comparison to
+itself. A finite integral matrix group in rank $s$ embeds in
+$\GL_s(\mathbb F_3)$ by Minkowski's congruence lemma~\cite{minkowski}.
+The same argument works at any odd prime. At three, an element of prime order in the kernel
+would have the form $I+3^aX$, $a\ge1$, $X\not\equiv0\bmod3$. Its prime
+power expansion has a nonzero leading term modulo $3^{a+1}$ for prime
+order different from 3, and modulo $3^{a+2}$ for order 3. Thus each
+isometry coset has at most $3^{s^2}$ elements. For a fixed map with a match probability of at least $1/4$ per
+trial, independent repetition
+$O(s^2+\log(2M/\delta))$ times and a union bound over all pairs and all
+their marked isometries give \eqref{eq:contract} simultaneously.
+Labels from different repetitions have separate namespaces and meet at
+the common input vertices.
+
+To keep the generating list small, form independent random subproducts
+of the full ordered generator list, using fair inclusion coins. For any
+proper subgroup generated so far, consider the last listed element
+outside it. After fixing all other coins, at most one choice puts the
+product in the subgroup. Each strict enlargement at least doubles the subgroup order, so
+$O(s^2+\log(2M/\delta))$ independent products suffice with high
+probability. All maps along the way have polynomial-size entries because
+each preserves the known forms at its endpoints. At the root each generator is checked on the original source form.
+
+\subsection{Obtaining the layers}
+\begin{lemma}\label{lem:layers}
+In rank $k$, all shortest nonzero vectors can be listed with
+probability at least $2/3$ in $2^{k+o(k)}\poly(B)$ bit time.
+The same bound applies to the ordered sequence obtained by projecting
+off the span of each complete layer and continuing in its complement.
+\end{lemma}
+\begin{proof}
+Let $\lambda$ be the first minimum in rank $k$, put $\beta=2^{0.402}$, and
+write $\rho_s(L)=\sum_{v\in L}\exp(-\pi\|v\|^2/s^2)$.
+The discrete Gaussian mass estimate and sampler of Aggarwal, Dadush,
+Regev, and Stephens-Davidowitz~\cite[Lemma~4.2 and Theorem~3.7]{adrs}
+give $\rho_{s_0}(L)=2^{o(k)}$ at
+$s_0=\lambda\sqrt{2\pi e/(\beta^2 k)}$ (the logarithm of the mass is
+$o(k)$). Here $\beta$ is a strict asymptotic upper bound on the kissing
+number to the power $1/k$ by the spherical code estimate
+\eqref{eq:rate} and Section~\ref{sec:scalars}. Each specified shortest vector has mass
+$\exp(-\beta^2 k/(2e))$ in the numerator at $s_0$. From the reduced-basis
+bounds of Lenstra, Lenstra, and Lov\'asz~\cite[Prop.~1.11]{lll}
+on $\lambda$ scan $O(k+\log(2k))$ scales in ratio $1.01$. At one of
+them $s_0\le s\le1.01s_0$, and $\rho_{s}(L)\le1.01^k\rho_{s_0}(L)$ by
+Poisson summation. Thus each shortest vector has probability at least
+$1.4^{-k-o(k)}$, since $\beta^2<7/4$ and
+$(7/4)/(2e)+\ln(1.01)<\ln(1.4)$. The sampler returns a batch of
+$2^{k/2}$ samples up to subexponential factors, in $2^{k+o(k)}$ time
+and at statistical distance $\exp(-\Omega(k))$ from independent
+samples for a sufficiently large linear confidence parameter. For the
+ideal samples the probability of missing a specified vector is at most
+$\exp(-2^{k/2-o(k)}1.4^{-k})$. A union bound over at most $3^k$ shortest
+vectors still tends to zero. The bounded ranks are covered by exact enumeration. Repeat batches independently, take their
+union and retain its shortest nonzero elements. If one batch contains every shortest vector, membership checks and
+exact norm comparisons make the filtered union complete. At each of at most $k$ successive projections, condition on the
+previous complete layers. Polynomial repetition suppresses all errors to
+the probability needed in the batch recursion.
+
+A rational Gram matrix can be embedded isometrically into a rational
+Euclidean space of polynomial dimension if the sampler requires such a
+basis. Diagonalize it rationally and write each positive diagonal entry
+$p/q=pq/q^2$. Express each binary power in $pq$ as one or two squares
+of integers. The resulting rational coordinates require polynomial bit
+length and leave lattice rank unchanged.
+
+\end{proof}
+
+\paragraph{A canonical base case at fixed rank.}
+Take the Voronoi cell $V(P)$ of $P$ and the invariant set
+$S=P\cap 2V(P)$. It consists of all shortest representatives of all
+classes modulo $2P$. For each residue $r\bmod4P$, find a closest vector
+in $4P$ to $r$ and retain the resulting representative if shortest in
+its $2P$ class. This finds all of $S$. Indeed if distinct $x,y\in S$
+differ by $4v$, they have the same length and their midpoint has strictly
+smaller norm in their $2P$ class. Thus $|S|\le4^d$. The residues of $S$ span $P/2P$, so the vectors span the rational
+space as well. Exact closest-vector computations take polynomial
+bit time at fixed rank~\cite{mv}.
+
+Enumerate the ordered full-rank frames of $S$. For a frame with coordinate
+columns $C$ in the given integral basis, use the key
+$(C^{\mathsf T}GC,\operatorname{rowHNF}(C))$. Equal keys give equal
+row lattices, so there is a unimodular matrix $U$ with $C_2=UC_1$.
+Equality of frame Grams gives $U^{\mathsf T}G_2U=G_1$. Conversely an
+integral isometry preserves the key and maps the invariant set onto the
+other one. The least key groups the batch by sorting. The images of a
+fixed least frame under all automorphisms are exactly the least frames
+on the same input, so their frame maps recover the full group. An
+inherited call can use the whole underlying group in
+\eqref{eq:contract} at this cutoff.
+
+\section{Positive inner products and the common rank test}\label{sec:geometry}
+
+An ordinary call of rank $d$ receives a batch of lattices. At bounded
+rank use the frame procedure of Section~\ref{sec:batch}. Otherwise apply
+Lemma~\ref{lem:layers} to each of them, starting with both signs of
+every shortest vector. The successive layer spans form an ordered
+orthogonal decomposition. They are intrinsic since isometries
+intertwine the corresponding projections. On every block use
+the complete projection of the input lattice. Each block of rank at
+most $\lceil d/2\rceil$ goes directly to an ordinary call. At most
+one larger block remains. On that block use the following marked
+recursion, keeping the same $d$ until a new ordinary call begins.
+
+\subsection{The choices at a marked node}
+Let $C$ be the current set of $N$ vectors, spanning a space $E$ of
+dimension $k$, all with length $\rho$. Write $\lambda$ for the
+minimum length at the original large layer. Initially $\rho=\lambda$.
+Each continuation selects a subset and subtracts one common
+orthogonal component. Thus distinct points stay at distance at least
+$\lambda$ and $\rho\le\lambda$. Retain the original row indices.
+The lattice carried by the node is the complete projection onto $E$.
+
+\paragraph{Stopping.}
+When $5k\le d$, submit the whole block as an ordinary call and forget
+its mark. Otherwise, if $\log N\le\lceil\log(2d)\rceil^2$, use the
+complete graph on $C$ with edge colours given by inner products.
+Include the common squared norm. Canonize the graph and compute its
+group~\cite{canongraph,babai,wiebking}. Equal Gram tables induce a linear
+isometry of the spans, since their nullspaces record all relations.
+The integer span $P_C$ of the marked vectors is a lattice.
+For the projected input lattice $L$ take the least positive integer
+$m$ with $mL\subseteq P_C$, using rational coordinates in a basis of
+$P_C$. Within each common graph label and $m$, match the full-rank
+sublattices $mL$ under the graph group by Lemma~\ref{lem:slot}.
+This handles even marks that generate a proper sublattice or lie
+outside $L$.
+
+\paragraph{Scores.}
+For each $x\in C$ partition the other points by the signed score
+$t_{xy}=\langle x,y\rangle/\rho^2$. A class of score $t$ is eligible
+if its projected vectors $y-tx$ have rank at least $\lceil k/2\rceil$.
+Let $a$ be the largest eligible score over all rows. Set
+\[
+ W_x=\Span\bigl(\{x\}\cup\{y\ne x:t_{xy}>a\}\bigr),\qquad
+ w=\max_{x\in C}\dim W_x .
+\]
+If no class is eligible take $W_x=E$ for every $x$.
+All ties at $a$ are excluded from the strict neighbours.
+
+\paragraph{Angle step.}
+If $a$ exists and is positive, define
+\[
+ h'=\max\left\{0,1-\frac{\lambda^2}{2\rho^2(1-a^2)}\right\},
+ \qquad q(h)=\tfrac14+3h .
+\]
+Take an angle step exactly when $a$ exists, $a>0$ and
+\begin{equation}\label{eq:decision}
+                   5w<d,\qquad q(h')w<\lceil\log N\rceil .
+\end{equation}
+Choose uniformly among anchors attaining $a$ with an eligible class.
+Retain that class projected off the anchor, with vectors $y-ax$.
+Their squared length is $\rho^2(1-a^2)$. Continue on their span and
+submit its orthogonal complement in $E$ for ordinary comparison.
+The complement has rank at most $k/2$. All tests use rational
+arithmetic and integer bit lengths.
+
+\paragraph{Witness step.}
+In all other cases choose uniformly among the anchors with
+$\dim W_x=w$. Put $W=W_x$, $V=E\ominus W$ and $v=k-w$.
+If $v\le k/2$, start with the anchor axis and take the strict
+neighbour classes in decreasing score order, using all classes if
+there was no eligible score. Project each class off the preceding
+blocks and take its span as the next block, omitting zero spaces.
+Append $V$ if nonzero. Every score used had rank below
+$\lceil k/2\rceil$ after removing the anchor, by maximality of $a$
+or absence of an eligible class. Further projection cannot increase
+rank. Submit all these blocks to ordinary calls and end the chain.
+
+If $v>k/2$, request ordinary comparison on $W$. Partition $C$ by
+the value of $\pi_W y$ and measure the rank of the residual vectors
+$\pi_V y$ in each class. If some rank exceeds $v/2$, first maximize
+that rank and then the size $N'$ among ties. Choose uniformly among
+the remaining classes. Continue with its residual vectors on their
+span, and submit the complement of this span in $V$ for ordinary
+comparison. The retained vectors again have a common length, as
+their projections onto $W$ agree. The other case requires one flag.
+
+\subsection{The decay of the positive scores}
+Count only angle steps leaving rank strictly greater than $d/5$.
+A terminal angle will be charged at its parent. For consecutive
+counted scores $a,b$ let $z$ be the ratio of the squared radii just
+before the second step and just before the first. The intervening
+projections subtract common components, so $z\le 1-a^2$.
+Pull the second anchor and its selected class back to the first
+point set. Since their distances were preserved, the score of
+each pulled-back class member against this pulled-back anchor is
+$1-z(1-b)$. If it exceeded $a$, all these vectors and the anchor
+would lie in the earlier strict-neighbour space for that row.
+Their images under the subsequent linear projections would span
+less than $d/5$ dimensions, contrary to the second step being counted.
+Consequently
+\begin{equation}\label{eq:decay}
+ 1-(1-a^2)(1-b)\le 1-z(1-b)\le a,\qquad
+ b\le\frac{a}{1+a}.
+\end{equation}
+The first positive score is at most $1/2$ since the pairwise distances
+are at least $\lambda\ge\rho$. Indexing from $i=2$, we obtain
+$0<a_i\le 1/i$. A negative score in the second step would change
+$1-b$ to $1+b$ and destroy this inference for its magnitude.
+
+\subsection{Ending a chain of low-rank fibres}
+Suppose all classes defined by $\pi_W y$ have residual rank at most
+$v/2$. Wait for the batch on $W$ and use its maps to express the
+labels $\pi_W y$ in a common representative with group $J$.
+The residual vectors in $V$ stay in their original coordinates.
+Use one complete flag $0=A_0<\cdots<A_w=W$ on the representative,
+as in Lemma~\ref{lem:flag}. Apply a uniform element of $J$ to the
+entire flag. At level $j$ group the rows by the projection of their
+labels onto the resulting $j$-space. Measure every rank using just
+the residual vectors in $V$.
+
+At level zero the single class spans $V$, and at level $w$ all
+ranks are at most $v/2$. Refinement only decreases the maximum rank.
+Thus the first crossing of the threshold is determined by the
+adjacent pair at that crossing. From the preceding level choose
+uniformly a class of rank greater than $v/2$. Choose either orientation
+of the new orthogonal line with equal probability and sort this class
+by the coordinate on that line. A rational vector of the chosen
+orientation suffices for ordering. The tied groups are precisely the
+subclasses at the crossing. Take their residual spans in order,
+projecting off previous spans, and append the complement in $V$.
+Each increment has dimension at most $v/2$ and the last complement
+has dimension less than $v/2$. All these blocks go to ordinary
+comparison. The chain ends here.
+
+The adjacent pair, orientation and coarse class have support at most
+$2N\sum_j[J:J_{A_{j-1},A_j}]$. The preceding construction determines
+this bound before the draws. With the group prepared, inspecting a
+draw costs one scan of the rows up to polynomial rank and bit factors
+and the subexponential overhead for group operations.
+
+\subsection{Processing the batch and returning to the lattice}
+Each choice is sampled in two independent pools per input with the
+size of Lemma~\ref{lem:birthday}, repeated for amplification.
+Charge $N$ outcomes for an anchor, and at most $N/N'$ for a tied
+full fibre of size $N'$ after its anchor has been chosen. Charge the
+flag choice by its full support bound above. Form all scores and
+ranks at a node before drawing its anchors. In each row the classes
+are disjoint, so sorting and elimination require
+$N^2\poly(d,B')$ bit operations for the table, with $B'$ the local
+coordinate length. Only the selected row needs to be scanned again.
+
+For clarity, requests are grouped by the parent batch and by the
+role and rank of the block. For a fixed choice, order the children
+by the rules above, using separate positions for the retained block,
+the witness and the complements. Issue each ordinary request as soon
+as its defining data are available. In particular a request for $W$
+precedes any flag samples. Give each direct child its own batch label
+and maps by merging its records before returning to the parent.
+Only samples of the next choice are expanded at each prefix.
+
+Fix any required isometry $h$. For corresponding prefixes all the
+scores, tests and full class sizes agree. When the group on $W$ is
+needed, \eqref{eq:contract} puts the transported restriction of $h$
+in $J$. Conditional on the past, including that common representative,
+multiplication by this element preserves the uniform distribution
+on $J$. Thus the next independent draws agree in distribution under
+$h$, including the coarse class and the orientation. This argument
+uses fresh randomness after the group request. It never requires
+independent choices of representatives to be canonical across batches.
+
+At an ordered orthogonal decomposition $E=\bigoplus_i E_i$, carry the projection
+of the current lattice onto each $E_i$ to its returned representative.
+The resulting direct sum contains the image of the current lattice
+as a full-rank sublattice. For each ordered tuple of child labels,
+apply Lemma~\ref{lem:slot} in the product of the returned groups.
+This gives valid underlying maps, and retains every $h$ whose
+restrictions were retained on the corresponding blocks.
+Merge these records by Lemma~\ref{lem:merge}, then forget the choice.
+By induction from the stopping cases this gives \eqref{eq:contract}
+for marked calls whenever matching choices occur. The initial layer
+decomposition uses the same assembly. Its marks are intrinsic, so
+it returns the full ordinary cosets. Every ordinary child has rank
+at most $\lceil d/2\rceil$. The marked chain itself strictly decreases
+rank at each continuation.
+
+\section{Finite rational groups and complete flags}\label{sec:flags}
+
+Here $J$ is given by generators preserving a positive rational form
+and a full lattice in dimension $d$. In a lattice basis the form and
+its inverse bound the bit lengths of all group elements by a polynomial
+in the input length, by bounding their column norms. Reduction modulo
+three is faithful~\cite{minkowski}, giving $\log|J|\le d^2\log 3$.
+The constructions are made once on each common representative.
+We use $A_m$ for the alternating group on $m$ letters. A rational
+isotypic space is the sum of the simple summands of one isomorphism
+type. Its projector lies in the rational group algebra, by the
+decomposition of a semisimple algebra into simple ideals.
+
+\subsection{Primitive rational groups}
+
+Call an irreducible rational action primitive if it has no nontrivial
+direct sum decomposition permuted by the group.
+
+\begin{lemma}\label{lem:primitive}
+A finite faithful primitive rational group $P$ of degree $t$ has a
+spanning orbit of size $2^{O(\log^2(2t))}$. It contains a normal
+subgroup $D$ of log index $O(\sqrt t\log^2(2t))$ which is trivial or
+is an $A_m$ acting as copies of its standard sum-zero module with
+$m>\sqrt t$ and $m\ge 8$.
+\end{lemma}
+
+\begin{proof}
+For every normal subgroup, its rational isotypic spaces are permuted
+transitively by $P$ by irreducibility, so primitivity forces one type.
+All complex constituents thus have the same kernel by Galois conjugacy.
+Choose a maximal abelian normal subgroup $A$ and put $H=C_P(A)$.
+The faithful homogeneous action of $A$ makes it cyclic of order
+at most $2t^2$, by $\varphi(a)\ge\sqrt{a/2}$. Thus $[P:H]\le|A|$.
+Write $F$ for the Fitting subgroup of $H$ and $E$ for its layer,
+the central product of the quasisimple components. They commute, are
+normal in $P$, and $C_H(FE)\le FE$~\cite[(31.12)--(31.13)]{asch}.
+
+For a Sylow $p$-subgroup $S$ of $F$, Thompson's critical subgroup
+theorem~\cite[Thm.~5.3.11]{gorenstein} gives a characteristic subgroup
+$C$ with $C/Z(C)$ elementary abelian, $[S,C]\le Z(C)$ and
+$C_S(C)=Z(C)$. Since $Z(C)$ is normal in $P$ and centralizes $A$,
+it lies in $A$. The commutator pairing on $C/Z(C)$ is nondegenerate
+alternating into the cyclic $p$-torsion of $Z(C)$, so write
+$|C/Z(C)|=p^{2b_p}$. Conjugation embeds $S/Z(C)$ into
+$\Hom(C/Z(C),Z(C)[p])$. Every complex constituent on $C$ has faithful
+central character since every occurring character of $A$ is faithful.
+Its character vanishes off $Z(C)$ by conjugating with an element having
+nontrivial commutator. Orthogonality gives degree $p^{b_p}$.
+Distinct primes give a direct product, so $\prod_p p^{b_p}\le t$
+and $|F|\le |A|t^2\le 2t^4$.
+
+Let $T_i$ be the simple quotients of the components. Pull a complex
+constituent on $E$ back to their direct product before quotienting by
+the centres. Its tensor factors have degrees $s_i\ge2$ with
+$\prod_i s_i\le t$, by faithfulness. Also $Z(E)$ is cyclic of order
+at most $2t^2$. For nonalternating $T_i$ we use
+$\log |T_i|=O(\log^2(2s_i))$. For Lie type of rank $r$ over $q$ the
+order and outer automorphism order are at most $q^{O(r^2)}$ by the
+standard tables~\cite{klgroups}, and the cross-characteristic projective
+degree is $q^{\Omega(r)}$~\cite{ls}, absorbing bounded exceptions.
+The sporadic list is finite. An automorphism of a perfect central
+extension acting trivially on its simple quotient is trivial since its
+discrepancy is a homomorphism into the centre. Thus
+$\log |\operatorname{Out}(E)|=O(\log^2(2t))$, including permutations
+of at most $\log t$ components and the bounded outer groups of
+alternating factors. Conjugation and the centralizer bound give
+\[
+ [H:FE]\le |\Aut(F)|\,|\operatorname{Out}(E)|,\qquad
+ |\Aut(F)|\le |F|^{\log |F|}.
+\]
+The product $D_*$ of the components over $A_m$ with $m\ge14$
+therefore has index $2^{O(\log^2(2t))}$ in $P$.
+
+Consider such a factor of dimension $s$ in the tensor product.
+For a genuine projective representation the spin degree bound
+\cite{spin} gives $m=O(\log(2s))$. Otherwise use a Specht module
+of dimension at most $2s$ whose restriction contains this factor
+\cite{jk}. Let $M$ be the longest row or column and $L$ the number
+of nonempty antidiagonals. Filling antidiagonals in order with
+arbitrary permutations within each gives at least $2^{m-L}$ standard
+tableaux. Each box $(i,j)$ has $ij\le m$ and $\max(i,j)\le M$,
+whence $2(i+j-1)\le m+M$. Thus $k=m-M=O(\log(2s))$.
+After transposing if necessary, branching to the first row gives
+fixed vectors for $A_{m-k}$. If restriction splits, an odd permutation
+of the retained letters interchanges the summands while preserving the
+fixed space, so both summands have fixed vectors. For spin factors use
+the trivial subgroup. In either case the log index in the component is
+$O(\log(2s)\log(2m))$, using the order-two Schur multiplier
+for $m\ge14$~\cite{covers}.
+
+Take the product of these subgroups inside $D_*$. Its fixed space
+is nonzero by the tensor description. A nonzero rational fixed vector
+exists by elimination, and its $P$-orbit spans by irreducibility.
+Since $m_i=O(s_i)$ and $\sum_i\log s_i\le\log t$, the log orbit size
+is $O(\log^2(2t))$.
+
+Finally a nontrivial factor other than the standard representation
+has dimension $\Omega(m^2)$. In the ordinary case it suffices to
+consider $s<m^2$, so $k=O(\log m)$. For $k\ge2$ first fill the first
+$k$ boxes of the top row and then interleave its remaining boxes with
+one prescribed standard ordering of the lower boxes. This gives
+$\binom{m-k}{k}=\Omega(m^2)$ tableaux. The spin case follows from
+the spin bound. Thus for a sufficiently large constant $c$, a component
+with $m>c\sqrt t$ acts by standard copies and is itself $A_m$ by
+faithfulness. There is at most one by the tensor degree bound,
+so it is normal in $P$. Other alternating components cost at most
+$O(\sqrt t\log(2t))$ bits of order each. Keeping just this component,
+or the identity if none exists, proves the index assertion. The
+standard module is defined over $\Q$, so the copies are rational.
+\end{proof}
+
+\subsection{Finding fixed spaces}
+
+In an action of dimension $a$, let $H$ be a specified subgroup of
+index at most $M$. For $k=\lceil\log(4a)\rceil$, the common fixed
+space of $k$ independent uniform elements equals that of $H$ with
+probability at least $3M^{-k}/4$. Indeed all samples lie in $H$
+with probability at least $M^{-k}$. Conditioned on this event,
+choose an invariant inner product. On the $e$ dimensions of the
+current fixed space perpendicular to the $H$-fixed space, the mean
+squared Hilbert--Schmidt norm of the restriction of $h-I$ is $2e$,
+since the group average is the fixed-space projector. The operator
+norm is at most two, so the expected decrease in dimension is at
+least $e/2$. The final expected excess is at most $1/4$. Total
+variation error $M^{-k}/(8k)$ per draw preserves success probability
+at least $M^{-k}/2$. Babai's black-box sampler~\cite{bb} supplies
+these draws with polynomial dependence on $\log |J|$ and the log
+inverse error, including a correspondingly small failure budget.
+
+\begin{lemma}[Spanning domain]\label{lem:domain}
+In randomized $2^{(\log(2d))^{O(1)}}\poly(B)$ time one can find
+a $J$-invariant rational spanning set of size $2^{O(\log^2(2d))}$.
+Its closure and rank can be checked exactly.
+\end{lemma}
+\begin{proof}
+In each simple rational summand choose a transitive system of direct
+summands of smallest block dimension, allowing one block.
+The stabilizer of a block has index at most $d$ and acts irreducibly
+and primitively there. A proper invariant subspace would induce a
+proper submodule by translation, and a finer block system would
+contradict minimality. Lemma~\ref{lem:primitive} and translation
+give a spanning set of vectors with orbits of size at most
+$M=2^{O(\log^2(2d))}$. For each of $d$ independent such vectors,
+the observation applied to its stabilizer finds a space containing
+it, every vector of which has orbit size at most $M$.
+Use $O(M^k\log(2d))$ independent trials for constant overall success.
+Test a rational basis of each fixed space by orbit enumeration,
+cutting off at $M+1$. Keep only complete orbits adding rank.
+At most $d$ such orbits are needed. The proof uses the unknown
+vectors only to bound the number of trials.
+\end{proof}
+
+On this set the action is faithful. Stabilizer chains, uniform sampling
+by independent transversal choices and matrix lifts of permutations
+are available by permutation-group algorithms~\cite{sims,fhl}.
+For a nested pair $A<A'$ colour each pair $(v,w)$ of domain vectors by
+\[
+  (\langle v,\pi_Aw\rangle,\langle v,\pi_{A'}w\rangle).
+\]
+The stabilizer of this string in $J$ is exactly the subgroup preserving
+the two spaces since the vectors span. We obtain generators and the
+orbit index in quasipolynomial time by string isomorphism~\cite{babai}.
+
+\subsection{An explicit block action}
+
+\begin{lemma}\label{lem:block}
+Fix one rational isotypic space $U$ of rank $e$ and write $J$ also
+for the image there. In randomized $2^{o(d)}\poly(B)$ time one can
+find a subgroup $H$ of index $b$, an $H$-isotypic space $T\subset U$
+with orthogonal projector $\pi$, and a parameter $t$ with $bt\le e$,
+such that for left coset representatives $g_i$ the map
+\[
+ x\longmapsto (\pi g_i^{-1}x)_{i=1}^b
+\]
+is an equivariant injection into $b$ permuted copies of $T$.
+For $t=1$ the local group $P=H|_T$ acts by scalar signs.
+For $t\le\lceil\log(2d)\rceil$ its order is quasipolynomial in $d$.
+For larger $t$ one can restrict the local action at log index
+$O(\sqrt t\log^2(2t))$ to the identity or to standard copies of a
+single $A_m$ with $m-1\le t$, in explicit coordinates.
+\end{lemma}
+
+\begin{proof}
+Isotypic spaces are images of primitive central idempotents of the
+rational matrix algebra. Form this algebra by linear closure.
+In its self-adjoint centre choose an element of full degree by
+trying combinations of a basis with coefficients $1,z,z^2,\ldots$.
+Distinct embeddings of this product of real fields have distinct
+values outside the roots of polynomially many nonzero difference
+polynomials of polynomial degree. Factor its minimal polynomial over
+$\Q$~\cite{lll} to recover the orthogonal central idempotents. The
+self-adjoint centre has the same primitive central idempotents as the
+centre, since distinct rational types are orthogonal.
+
+In one simple copy choose a smallest block as in
+Lemma~\ref{lem:domain}, with dimension $t$ and stabilizer $H$.
+Thus $bt\le e$. Apply the fixed-space observation on $\End(U)$ under
+conjugation with $M=e$. In quasipolynomially many trials one obtains
+$\End_H(U)$ with high probability. Its commutant is the image of
+$\Q[H]$ by semisimplicity. Enumerate the orbit of this algebra under
+left multiplication by $J$, stopping beyond $e$. On a good trial
+its stabilizer is $H$, since all elements of the algebra preserve the
+chosen block. Schreier generators give this stabilizer. Try all the
+resulting subgroups, all their isotypic spaces and all permitted $t$.
+For the type containing the chosen block, the translates of $T$ span
+$U$ since they contain a spanning family in each simple copy. This
+proves injectivity. Equivariance follows from $jg_i=g_{j'}h$ for
+some $h\in H$ and $\pi h=h\pi$. The local image acts by copies
+of the primitive module, so Lemma~\ref{lem:primitive} applies. The
+small-order test uses $|P|\le3^{t^2}$ on that module.
+
+For clarity, we describe how to find the large standard action.
+Put $I=2^{O(\sqrt t\log^2(2t))}$ using the index bound just proved.
+If $|P|\le I$ take the identity subgroup. Otherwise in the good
+case there is a normal standard $A_m$ of index at most $I$.
+For each letter the subgroup fixing it inside $A_m$ has index at
+most $mI$ in $P$. Its fixed space is
+$W_i=\Q(e_i-\mathbf1/m)\otimes V$, where $V$ is the multiplicity
+space. These form one $P$-orbit since automorphisms of $A_m$ preserve
+the natural letter action for $m\ge8$. Use the fixed-space observation
+with $M=(d+1)I$, and test orbit sizes up to $t+1$.
+
+For a candidate orbit of $m$ spaces let $\pi_i$ denote their
+projectors. Identify each $W_i$ with $W_1$ by the map
+$-(m-1)\pi_1|_{W_i}$ for $i\ne1$, using the identity for $i=1$.
+For the true orbit this aligns the multiplicities, since the invariant
+product on the standard copies is the ordinary product tensored with
+a form on $V$. Check invertibility and that the list of aligned
+projections identifies $T$ with the sum-zero space. Transport one
+ordered basis of $W_1$ to every $W_i$ and take the stabilizer of the
+unordered set of ordered bases, cutting off its orbit beyond $I$.
+It acts faithfully by permuting the letters. Keep the preimage of
+the even permutations and test its order $m!/2$ and index at most
+$I$. On the true orbit this recovers $A_m$. These tests verify all
+properties needed of any accepted representation.
+
+On an unsuccessful trial we need not recognize a primitive
+representation. Test the rank of the displayed injection, the
+inequality $bt\le e$, the local orders in the small case and the
+explicit actions in the standard case. These are precisely the
+properties used below.
+
+The trial bound is $((d+1)I)^{O(\log(2d))}=2^{o(d)}$.
+Restricting the local action simultaneously at $b$ positions costs
+index at most $I^b$ by acting on a tuple of local cosets and taking
+its stabilizer. Summing the log losses over isotypic spaces costs
+$o(d)$ since $bt\le e$ and losses occur only for $t>\log(2d)$.
+\end{proof}
+
+\subsection{Refining the flag}
+
+\begin{lemma}[Complete flag]\label{lem:flag}
+For the action in dimension $w$ there is a complete rational flag
+$0=A_0<\cdots<A_w$ such that
+\[
+ \sum_{i=1}^w [J:J_{A_{i-1},A_i}]\le 2^{w+o(w)} .
+\]
+The flag and indices can be found in randomized
+$2^{o(w)}\poly(B)$ time.
+\end{lemma}
+\begin{proof}
+Concatenate the flags on the invariant isotypic spaces, since all
+completed spaces are fixed. Work in one such space of dimension $e$.
+Find a candidate $H$ as in Lemma~\ref{lem:block}.
+If there is more than one $H$-type, let $T$ be a smallest type,
+of dimension $u\le e/2$. Its at most $e$ translates span by the
+same simple-copy argument. For $u\le\log^3(2e)$ take successive
+rank-increasing sums of translates. A consecutive pair is specified
+by an unordered subset and the next translate. Thus the index is
+at most $e2^e$ and the jump is $o(e)$.
+
+For larger $u$ the average of the translated projectors is
+$(u/e)I$. Indeed the original isotypic projector belongs to the group
+algebra. Its average is central in the simple rational algebra on
+the given type, hence in a field. On a complex simple summand the
+average is scalar with rational value by taking the trace of the
+original idempotent there. A field element with a rational conjugate
+is rational, proving the assertion. At rank $r$ some translate
+therefore has projected trace at least $u(e-r)/e$ on the unfilled
+complement, and adds at least this much rank. Greedily take such
+translates. Their number is $O((e/u)\log(2e))$, so even listing their
+ordered images takes $o(e)$ bits. Every jump is at most $e/2$.
+
+If $H$ acts homogeneously, then on a good trial the entire space
+consists of copies of the primitive module. Apply the construction
+of Lemma~\ref{lem:block} with bounds in dimension $e$. If $|H|$
+has logarithm $O(\sqrt e\log^2(2e))$, any complete flag works.
+Otherwise retain the standard factor with $m>\sqrt e$ letters,
+absorbing all smaller factors in this order bound. Use the sum-zero
+spaces on successive letter prefixes in every copy together.
+The jump is $e/(m-1)=O(\sqrt e)$ and an adjacent pair has at most
+$[J:H][H:A_m]m2^m\le2^{e+o(e)}$ images. The constructions can be
+tested directly for their jump bounds and indices.
+
+Refine each jump inside its orthogonal difference using the image
+of the stabilizer of the two endpoints. The index of any refined
+pair is at most the outer index times its index under that stabilizer.
+Along a nested chain, steps of log cost $o(e)$ at their current
+dimension $e$ at least halve the dimension. Their costs sum to
+$o(w)$. A step of log cost at most $e+o(e)$ leaves dimension $o(e)$,
+so the first such step costs at most $w+o(w)$ and all subsequent costs
+sum to $o(w)$ by geometric decrease. Bounded dimensions use arbitrary
+flags. There are only $w$ final pairs. This proves the sum bound.
+
+All recursive images preserve projected lattices. The faithful
+domain can also be projected to each difference. At a level the
+differences are disjoint, and along any chain there are $O(\log(2w))$
+levels. The rational projectors, bases and group images can be
+recomputed by linear algebra and lattice normal forms at polynomial
+bit growth per level. This gives a factor $2^{O(\log^2(2w))}$ in
+bit length. The polynomial number of constructions and independent
+amplification to error $\delta$ cost $2^{o(w)}$ times a polynomial
+in $B$ and $\log(2/\delta)$.
+\end{proof}
+
+\section{Affine points and rectangular tensors}\label{sec:tensor}
+
+Here $n$ is the dimension parameter governing the number of
+coordinate blocks. In Section~\ref{sec:glue} we take it to be the
+rank of the ambient lattice before any embedding. The integral
+data coupling two projections will be a single element of a finite
+module. Its order can be exponential in the bit length.
+We compare such elements using the action on the coordinates of the
+ambient free module.
+
+Call the nonzero summands of a specified integral direct sum $P=\bigoplus_i P_i$
+its \emph{slots}. A finite group permutes them by linear isomorphisms.
+The local group of $P_i$ is the image on $P_i$ of its setwise stabilizer.
+In this section \emph{small} means of size $2^{(\log(2n))^{O(1)}}$.
+We use a small faithful permutation domain with matrix lifts for
+group operations~\cite{sims,fhl}. For the linear image, close an
+ordered basis of each slot, treated as one point, under the group.
+With $u$ slots and local orders at most $q$, this gives at most $u^2q$
+points. The same construction computes restriction kernels and lifts
+on invariant sets of slots.
+
+A representative is canonical relative to the specified action if it
+lies in the input orbit and depends only on that orbit. We return the
+entire coset of maps to it, given by one map and stabilizer generators.
+A batch can therefore be grouped by sorting the representatives.
+For $f_x,f_y$ taking two objects to a common representative with
+stabilizer $S$, the transporter is $f_y^{-1}S f_x$. For string canonization in a specified group $D$ on a small
+ordered domain, use combinatorial object canonization
+\cite[Corollary~8]{wiebking}. Encode the string by its colour classes
+in order, after separating the sorted dictionary of numerical values,
+and include $D$ as a distinguished coset of labellings.
+If $\alpha$ is a canonical labelling, the latter component becomes
+$D\alpha^{-1}$. Composing $\alpha$ on the left with the first
+element of this coset in lexicographic order produces a map in $D$ to
+an orbit-invariant representative. The stabilizer of the augmented
+object consists exactly of the allowed string automorphisms.
+We make auxiliary choices consistently for equal actions. In particular a subgroup on
+an ordered permutation domain can use lexicographically first transversal
+elements along a fixed base, obtained by successively fixing point images.
+
+\begin{lemma}[Affine point]\label{lem:affine}
+Let $H$ act on $u=O(n)$ slots with small local groups and a small
+faithful permutation domain. Let $K\le P$ be an invariant full-rank
+sublattice. On $M=P/K$ suppose the action is
+$h\star x=h x+\eta(h)$, with a cocycle given on generators.
+One can compute a relative canonical representative of any point and
+its entire coset of maps in $2^{o(n)}\poly(B)$ bit operations.
+Here $B$ includes the numerical action and lattice data.
+\end{lemma}
+
+\begin{proof}
+\emph{Kernels and ordered pieces.}
+Let $L$ be the kernel of the linear action on $P$. Its translation
+image $T=\eta(L)$ is an additive subgroup of $M$, invariant since
+$\eta(h\ell h^{-1})=h\eta(\ell)$ for $\ell\in L$.
+On $M/T$ the affine action factors through $H/L$. Given a map to the
+canonical class there, lift it and compose on the left with a translation
+taking the image to a fixed Hermite normal form representative of that
+class in $M$. Do the same for the stabilizer generators, correcting them
+to fix this representative. Include $\ker(\eta|_L)$ to obtain the full
+stabilizer. For generators $\ell_1,\ldots,\ell_b$ of $L$, integer
+normal form computes translation words and a basis of
+\[
+ \{a\in\Z^b:\ \textstyle\sum_i a_i\eta(\ell_i)=0\}.
+\]
+Words $\prod_i\ell_i^{a_i}$ for this basis, together with the generator
+commutators, normally generate the kernel in $L$, as is seen by
+abelianizing. Adjoin conjugates until the group stops growing, using
+membership tests. Each strict increase at least doubles its order.
+Hence we can assume faithfulness on the current linear coordinates.
+
+For an invariant ordered partition $P=A\oplus C$ into sums of slots, first
+canonize modulo $M_A=(A+K)/K$, a problem on the slots of $C$.
+Once that quotient value is fixed, choose a common lift $z$.
+Its fibre is $z+M_A$, where $M_A\simeq A/(K\cap A)$. The quotient
+stabilizer acts there by $w\mapsto hw+(h\star z-z)$ after shifting
+by $z$. Canonize once on $A$ and compose the two maps. Any map to
+the final value must respect the quotient value, so this recovers the
+entire coset. Apply the translation reduction on each projected
+action. Thus the costs of ordered pieces add, even for coupled groups.
+When passing to a subgroup of finite index, process one input image
+per right coset of the subgroup and keep the least representative.
+For tied branches all the maps together form the desired coset.
+Take one witness and generate the stabilizer by the branch stabilizers
+and the differences of tied witnesses.
+
+\emph{Primitive permutation actions.}
+Process distinct slot orbits in order. On a transitive orbit of size
+at least two take a maximal proper invariant partition, allowing
+singleton blocks, so the induced group on the $k$ blocks is primitive.
+Find it by repeatedly closing a point identification under the generators
+and merging classes while the partition remains proper. Put
+$k_0=\lfloor n/\log^3(2n)\rfloor$, working for sufficiently
+large $n$. For $k\le k_0$, enumerate the induced group, then process
+the fixed blocks in order under its kernel. For $k>k_0$ with image
+not containing the natural $A_k$, do the same using the order bound
+$2^{O(\sqrt{k}\log^2(2k))}$ from Mar\'oti~\cite{maroti}.
+A single slot only requires enumeration of its local group.
+
+\emph{The large alternating case.}
+Now $k>k_0$ and we may pass at index at most two to a group $G$
+with induced action $\pi:G\to A_k$ onto. Put $G_0=\ker\pi$.
+Each block contains $\ell=O(\log^3(2n))$ slots. Its internal group
+has order at most $Q=\ell!q^\ell$. Choose
+$a=\max(5,2+\lceil\log(2Q)\rceil)$, so $a\le k$ and $|A_a|>Q$.
+For each $a$-set $I$ of blocks take the subgroup of $\pi^{-1}(A_I)$
+acting identically off $I$, and iterate derived subgroups to stability.
+The resulting perfect group $D_I$ maps onto $A_I$. Indeed the action
+off $I$ embeds in a product of groups of order at most $Q$. No
+subgroup of this product can map onto $A_I$, since projecting away
+one factor at a time sends the kernel either onto the simple quotient
+or to the identity. Thus the kernel off $I$ already maps onto $A_I$,
+and taking derived subgroups preserves surjectivity. Conjugation
+permutes the $D_I$, so $N=\langle D_I:I\rangle$ is normal and
+$\pi(N)=A_k$.
+
+Write $M_I$ for the image of the slots in $I$. Modulo $M_I$ the
+displacement $d\star x-x$ is a homomorphism of $D_I$ into an abelian
+group and vanishes by perfectness. Hence it has a representative on
+$I$ even in the presence of translations. Form the records
+\[
+ {\cal S}(x)=\{(I,d,d\star x-x): |I|=a,\ d\in D_I\}.
+\]
+The three entries transform by permutation, conjugation and the
+linear action, respectively. The displacement difference at the same
+$(I,d)$ is $(d-1)(x-y)$, giving
+\[
+ {\cal S}(x)={\cal S}(y)\quad\Longleftrightarrow\quad x-y\in M^N .
+\]
+There are at most $k^a a!Q^a$ records, and each has at most that many
+images since the target blocks and the restriction to $I$ determine
+the image. Enumerate the union of these orbits, order it by its exact
+coordinate encodings, and canonize the subset of present records as a
+binary string under the induced group~\cite{babai,canongraph,wiebking}.
+This ordered domain is identical for orbit-equivalent inputs.
+Pull the labelling coset back to $G$, including the action kernel.
+
+\emph{The fibre of the records.}
+After the records have been canonized, solve
+$(d-1)z=\delta_d-\eta(d)$ in $M$ for their prescribed displacements
+$\delta_d$. The solutions form $z_0+M^N$ for a common normal form
+solution $z_0$. Write $H'$ for the record stabilizer. Use the group
+\[
+ \widetilde H=\{(h,c)\in H'\times G_0:\ hN=cN\}.
+\]
+It projects onto $H'$. Lift each generator $h$ to $(h,hv^{-1})$ by
+finding $v\in N$ with $\pi(v)=\pi(h)$, and add
+$\{1\}\times(N\cap G_0)$. On $M$ use the affine action
+\[
+ w\longmapsto cw+(h\star z_0-z_0).
+\]
+The displacement lies in $M^N$, where $h$ and $c$ agree linearly.
+This proves the cocycle law on all of $M$ and realizes exactly the
+original action on the shifted fibre. The linear parts fix the blocks
+individually. Apply the ordered procedure, enumerating at most $Q$
+local maps per block after removing translations. Add back $z_0$ and
+project the returned maps onto the first factor.
+
+Along any branch the primitive enumerations above halve the slot count
+each time. Their logarithmic costs sum to at most
+\[
+ O(\log(2n))\bigl(O(k_0\log(2n))+O(\sqrt n\log^2(2n))\bigr)=o(n).
+\]
+At a fixed partition the children have disjoint slots, so summing over
+leaves costs only another factor $O(n)$ beyond the maximal product of
+enumeration sizes. The alternating case ends with small local groups,
+and quasipolynomial time on a small domain is still $2^{o(n)}$.
+
+For bit complexity, all slot maps from a fixed slot are reached by
+breadth-first search in at most $uq$ generator steps. Their entries
+have bit length at most $2^{(\log(2n))^{O(1)}}\poly(B)$ by the
+product bound for integer matrices. Store the resulting map tables.
+All projected modules, fibres and translation quotients can use the
+original annihilator $[P:K]$. Reduce cocycles modulo the current lattice
+during word evaluation, and keep the lattices in Hermite normal form
+in the original slot coordinates. Hence the numerical operations cost
+a fixed polynomial in the table sizes and $B$.
+\end{proof}
+
+\begin{lemma}[Rectangular tensor]\label{lem:tensor}
+Suppose two free modules $P_R,P_C$ with their groups $G_R,G_C$
+satisfy the slot and permutation domain hypotheses of
+Lemma~\ref{lem:affine}. Let $P=P_R\otimes_{\Z}P_C$, allowing either
+factor to be replaced by its integral dual. Let $K\le P$ be of full
+rank and invariant under $G_R\times G_C$. For the linear action
+on $M=P/K$ one can compute a relative canonical representative of
+a tensor and its entire coset of maps in $2^{o(n)}\poly(B)$ bit
+operations. The product transporter can subsequently be restricted
+to a specified subgroup.
+\end{lemma}
+
+\begin{proof}
+The row and column groups permit independent operations. We will
+record differences supported on a few rows. Each such difference
+can have many images on the columns, and we will encode these
+images by cosets.
+
+\emph{Finding row operations of small support.}
+For every orbit on row slots form a rooted tree using the maximal
+proper partitions above, recursively applying the construction to
+a child under its stabilizer and transporting it to the other children.
+This gives an invariant forest with primitive actions on siblings.
+Mark a node when it has $k>k_0$ children and its stabilizer induces
+a group containing $A_k$ on them. For large $n$ the marked nodes
+are disjoint since the product of branching numbers on a path is at
+most the number of slots. There are $p=O(\log^3(2n))$ marked nodes.
+Each of their children contains at most $t=O(\log^3(2n))$ slots,
+with internal group of order at most $Q=t!q^t$.
+
+Pass in the effective row group to the normal subgroup $X$ fixing
+every marked node and acting evenly on its children. Its index is
+at most $p!2^p$. Write $\pi$ for the simultaneous action on these
+sets of children and $G_0=\ker\pi$. At each marked node the image of
+$X$ is normal in the original local permutation group and of index
+less than $|A_k|$, so it is $A_k$. It follows that $\pi(X)$ is a
+product of alternating groups, each acting diagonally on some linked
+nodes. To see this, project away the last simple factor. The kernel
+has either full or trivial image there. In the second case the last
+projection is a surjection from the previous product, hence an
+isomorphism on just one of its simple factors.
+
+The kernel of the action outside the marked subtrees still maps
+onto $\pi(X)$. Indeed the outside action has no subgroup with a
+simple quotient of order at least $|A_{k_0+1}|$. Filtering by
+successive tree levels gives sections of products of local groups
+of orders at most $k_0!$, $2^{O(\sqrt n\log^2(2n))}$ or $q$,
+all below this threshold. The projection argument in
+Lemma~\ref{lem:affine} applies at each level. A proper normal image
+of the kernel in $\pi(X)$ would leave an alternating factor as a
+quotient of the outside action.
+
+In one diagonal factor take $A_a$ on $a$ letters, with $a$ chosen
+as in Lemma~\ref{lem:affine} for this $Q$, and identity on all other
+factors. It moves at most $3a$ children in each linked node. Indeed
+$A_a$ is generated by $a-2$ three-cycles and automorphisms of $A_k$
+preserve three-cycles for $k\ge 7$. For the latter fact, the class of
+a product of $j\ge2$ disjoint three-cycles is larger than that of a
+single three-cycle. The ratio is the number of products of $j-1$
+disjoint three-cycles on $k-3$ letters divided by $j$, which exceeds
+one. Neither class splits since the centralizer contains an odd
+permutation.
+
+In the preimage of $A_a$ inside the outside kernel, kill the internal
+actions on the remaining fixed children. Surjectivity onto $A_a$
+persists because each local order is at most $Q<|A_a|$. We have
+thus found lifts supported on at most $s=3pat$ row slots. Let $N$
+be generated by all elements of $X$ supported on at most $s$ slots,
+taking $N=1$ when $p=0$. The preceding argument on all choices of
+letters gives $N\lhd X$ and $X=NG_0$. No diagonal identifications
+need be found. For every set $I$ of at most $s$ slots compute the
+kernel fixing its complement pointwise, and list its at most $s!q^s$
+linear actions. All these lists together are small.
+
+\emph{Comparing row differences.}
+For $D=X\times G_C$ form the equivariant set
+\[
+ {\cal D}(x)=\{(I,d,(d-1)x): |I|\le s,\ d\in X
+                    \text{ acts identically outside }I\}.
+\]
+Here $d$ acts on rows alone. The difference belongs to the image of
+$P_{I,*}$, the sum of the indicated rows over all columns, naturally
+identified with $P_{I,*}/(K\cap P_{I,*})$. As before, equality of
+record sets is equivalent to $x-y\in M^N$.
+
+To canonize one record, first move $(I,d)$ to a fixed orbit
+representative, then enumerate the restrictions of its stabilizer
+to the selected rows. There are at most $s!q^s$. In each case the
+remaining problem is on the column slots with the whole selected
+row space tensored onto each slot. The local column orders do not
+increase. Apply Lemma~\ref{lem:affine}, take the least result, combine
+all tied maps and include the kernel on the selected rows. This gives
+a numerical orbit representative and all the maps to it in $D$.
+
+On the ordered faithful domain of $D$, identify a map to this
+representative with a labelling. Encode each record $r$ by the
+colour of its numerical representative and the labelling coset $C_r$
+of all maps to it. For records of a fixed colour the coset determines
+the record uniquely, and $C_{gr}=C_r g^{-1}$. Sort the numerical
+dictionary separately so only colour indices enter the combinatorial
+calculation. Canonize the ordered tuple of sets of equal-colour
+cosets, including $D$ itself as a distinguished labelling coset,
+by Wiebking's algorithm~\cite[Theorem~7 and Corollary~8]{wiebking}.
+The domain and combinatorial input are small. If $\alpha$ is a
+canonical labelling, the distinguished component becomes
+$D\alpha^{-1}$. Take its lexicographically first element $b$.
+Then $b\alpha\in D$ transports the records to a common position.
+The automorphisms returned with the labelling are exactly the record
+stabilizer in $D$, since preserving the distinguished coset forces
+membership in $D$.
+
+\emph{Finishing the comparison.}
+Solve the prescribed equations $(d-1)z=\delta_d$ in $M$ and choose
+a common normal form solution $z_0$. The fibre is $z_0+M^N$.
+For the record stabilizer $H'\le D$ use the group of pairs
+$(h,c)$ with $h=(h_R,h_C)\in H'$, $c\in G_0$, $cN=h_RN$.
+As in Lemma~\ref{lem:affine}, lift using $\pi(N)=\pi(X)$ and
+act by
+\[
+ w\longmapsto (c,h_C)w+(hz_0-z_0).
+\]
+The translation lies in $M^N$, where the two linear actions agree,
+so this is an affine action on the entire quotient. Product
+invariance of $K$ ensures that every such linear map is defined.
+
+Traverse the row forest, processing ordered orbits and enumerating
+the remaining child permutations at each node before passing to
+its ordered children. Marked nodes already have fixed children.
+At a row leaf apply Lemma~\ref{lem:affine} on columns, allowing
+the internal row action as well. Each column slot then has local
+order at most $q^2$. The forest depth is $O(\log(2n))$, so the same
+path bound and bit estimates as in the affine lemma apply. Add back
+$z_0$, project to $H'$ and combine the at most $p!2^p$ outer cosets.
+Finally a subgroup constraint is imposed by intersecting the product
+transporter with that subgroup on the faithful domain, equivalently
+by the matching construction of Section~\ref{sec:glue}.
+\end{proof}
+
+\section{Transporting full-rank sublattices}\label{sec:glue}
+
+Suppose we have matched the complete projections of two lattices onto
+the same ordered family of orthogonal blocks. Their images in the direct
+sum of the matched projections are full-rank sublattices. Each element
+of the product of the block groups gives a rational isometry. To recover
+the integral isometries we must find every element carrying the first
+sublattice to the second. For example, the projections of
+$\{(x,y)\in\Z^2:x\equiv y\pmod 3\}$ onto the two axes are both $\Z$,
+but only two of the four pairs of signs preserve the lattice.
+
+\begin{lemma}[Full-rank sublattices]\label{lem:slot}
+Let $J$ be a finite rational matrix group given by generators,
+preserving a rank-$d$ lattice $P$ and a given positive rational form.
+Given a batch of $M$ full-rank
+sublattices of $P$, we can group them into $J$-orbits, with a transporter
+from each input to its representative and generators of each
+representative stabilizer,
+in randomized bit time
+\[
+ M\,2^{d/2+o(d)}\poly\bigl(B,\log(2M/\delta)\bigr),
+\]
+where $B$ bounds the input length per object including the common data.
+Every returned map is valid, and the result is complete with probability
+at least $1-\delta$.
+\end{lemma}
+
+\begin{proof}
+Rank zero is immediate. We first describe two operations on already
+matched data. They let us
+separate coordinates for a computation and restore all constraints on
+the allowed group before the next step.
+
+\paragraph{Restricting a batch to a subgroup.}
+Suppose a larger group $W$ acts faithfully on a common permutation
+domain of quasipolynomial size in $d$. For one class let $f_i\in W$
+send object $i$ to its representative with stabilizer $K\le W$.
+For $H\le W$, a transporter $h\in H$ from $i$ to $j$ satisfies
+$f_jh f_i^{-1}\in K$. Thus the refined labels are the double cosets
+$K f_i H$. To compute one label per object, encode $f_i$ by its
+perfect matching between two copies of the permutation domain.
+The group $H\times K$ acts on matchings by
+$(h,k)f_i=k f_i h^{-1}$. String canonization under this group and
+string transport to the canonical image give the matching label, maps
+and stabilizer in quasipolynomial time~\cite{canongraph,babai,wiebking}.
+Projecting the maps to the first coordinate gives precisely the desired
+cosets. This works also when $W$ is a product and $H$ links its two
+actions. A kernel on the data lifts back in full. The computation
+uses one common representative for each label and sorting, so no
+pairwise scan of the batch is needed. Whenever independent calculations
+need the same generators for a stabilizer on a fixed ordered domain,
+use a point stabilizer chain in domain order. For every orbit point at
+each level take the lexicographically first permutation in the
+corresponding transversal coset. Successively minimizing the next
+image by point stabilization computes this list in polynomial time
+in the domain size.
+
+\paragraph{Appending an ordered summand.}
+Write the integer ambient lattice as $P_A\oplus P_C$. For
+$L\le P_A\oplus P_C$ put $Q=\pi_A L$ and $K=L\cap P_C$.
+Lift a basis of $Q$ through $L$ and reduce its second coordinates
+modulo $K$. This defines a homomorphism
+$\phi_L\colon Q\to P_C/K$, since any two lifts differ by $K$. We have
+\begin{align}
+ (x,y)\in L
+ &\quad\Longleftrightarrow\quad x\in Q,\quad y+K=\phi_L(x),
+     \label{eq:lift}\\
+ (g_A,g_C)L_1=L_2
+ &\quad\Longleftrightarrow\quad g_C\phi_{L_1}=\phi_{L_2}g_A,
+     \label{eq:tensor}
+\end{align}
+where in the second line the two maps already match $Q$ and $K$,
+respectively, and $g_C$ acts on the corresponding quotients.
+
+After moving $Q,K$ to independent representatives, choose an integer
+$a>0$ with $aP_A\subseteq Q$. Since $Q$ is free, our homomorphism
+has a lift in $\Hom(Q,P_C)$, unique modulo $\Hom(Q,K)$. Its class
+lies in the rectangular quotient
+\[
+ \frac{a^{-1}\Hom(P_A,P_C)}{\Hom(Q,K)}.
+\]
+Indeed $aP_A\subseteq Q$ implies that every such lift, extended
+rationally, carries $P_A$ into $a^{-1}P_C$. The two stabilizers
+preserve this modulus independently. Thus, whenever
+both axes have the slot actions of Lemma~\ref{lem:tensor}, we can
+match this last datum in $2^{o(d)}\poly(B)$ time per object.
+Compose the two initial maps with the map to the common tensor and
+retain the tensor stabilizer in the product of the two local stabilizers.
+The preceding double-coset calculation then recovers the specified
+subgroup of the original product. This order allows the two initial
+maps to be independent even when the final maps must agree.
+
+\paragraph{Signed coordinates at an arbitrary modulus.}
+First consider $P=\Z^m$ under the full signed permutation group,
+$m=O(d)$. Any prescribed subgroup can be imposed afterwards.
+Group the inputs by $s=\exp(P/L)$, computed by Smith normal form.
+Recursively it suffices to be given a common multiple $s$ of these
+exponents. Thus $sP\subseteq L\subseteq P$. At $s=1$ there is one lattice.
+For $s>1$ let $R=\Z/s\Z$ and $C=L/sP\le R^m$.
+
+Scan the coordinates in uniformly random order, adding $j$ to $I$ just
+when projection of $C$ to $I\cup\{j\}$ is onto. This test is an integer
+lattice membership computation. The final projection to $I$ is maximal
+among surjective coordinate projections, since a failed extension stays
+impossible after more positions are added. Put $D=\ker(\pi_I|_C)$.
+
+\begin{itemize}
+\item If $D\ne0$, each nonzero coordinate ideal $\pi_jD$ is proper.
+Indeed a full ideal would let us adjust coordinate $j$ freely after
+prescribing $I$. The gcd of $s$ and representatives of generators of
+this ideal gives a divisor $1<u<s$.
+\item If $D=0$, the projection identifies $C$ with $R^I$. Compute its
+graph matrix $A\colon R^I\to R^{\bar I}$ by lifting the unit vectors.
+Mark the positions in $I$ and represent each coordinate by a matched
+pair of signed vertices. Colour the edge from $(i,\epsilon)$ to
+$(j,\eta)$, for $i\in I$, $j\notin I$, by
+$\eta\epsilon A_{ji}\in R$. Preserving these colours and pairs is
+equivalent to carrying the marked graph of the homomorphism to its
+counterpart by a signed permutation. Canonize the resulting string
+under signed permutations, retaining the exact colour dictionary as
+part of the key. This costs quasipolynomial time in $m$ times a
+polynomial in the bit length.
+\end{itemize}
+
+If any scan in this batch reports a factor, use that same split
+$s=uv$ on the entire batch. Form two children
+\[
+ Q=L+uP,\qquad K'=u^{-1}(L\cap uP),\qquad K=uK'.
+\]
+The new moduli are $u$ and $v$ respectively. For $x\in Q$, choose
+$t\in uP$ with $x-t\in L$ and set $\psi_L(x)=t+K$. Different choices
+differ by $K$, and $\ker\psi_L=L$. After matching the children, apply
+the rectangular calculation with domain $Q$, target $uP/K$ and $a=u$.
+Here the two copies of the signed permutation group must act diagonally.
+A true map preserves both children and this homomorphism, and the
+converse follows from the kernel. This works even if $u,v$ have common
+prime factors.
+
+To bound the number of scans, regard all reports of a factor as a
+single symbol. The other possible outputs are subsets $I$, so the
+support has size at most $1+2^m$. For a fixed true map, the two scan
+distributions agree after transporting the coordinates. By
+Lemma~\ref{lem:birthday}, two independent pools of
+$\lceil\sqrt{1+2^m}\rceil$ scans give a collision with probability
+at least $1/4$. Either a factor is available to the batch or a matching
+pair of subsets retains that map. This estimate is made before testing
+whether the batch found a factor. When no factor occurs, merge the
+marked labels and forget the subsets by Lemma~\ref{lem:merge}.
+Include two pools on the same input for automorphisms.
+
+For $s>1$ the product of the moduli at the leaves is $s$, so each input visits
+at most $2\log s-1$ nodes. At a split the two children are submitted
+once each, regardless of the number of previous scans. Each child
+stays between its modulus times $P$ and $P$. This gives cost
+$2^{m/2+o(d)}$ per input up to polynomial factors, including for splits
+discovered on the last scan.
+
+\paragraph{Few slots of higher dimension.}
+Consider $b$ slots of a single type with a common local group of
+quasipolynomial order. Use its full wreath product with $S_b$, imposing
+the actual subgroup after the calculation. For each subset $S$ of the
+slots store a representative of $\pi_S L$ in $|S|$ standard positions,
+a map to it and its full stabilizer. Start with the empty set.
+For each $j\in S$ place $j$ last. The prefix projection is precisely
+$\pi_{S\setminus\{j\}}L$, whose entry is already stored. Any prefix
+map extends in the wreath product. Match the last slot section by
+enumerating its local group, then match the lift in
+\eqref{eq:tensor} under the prefix stabilizer and the last local
+stabilizer. The cost is $2^{o(d)}\poly(B)$ by Lemma~\ref{lem:tensor}
+(or Lemma~\ref{lem:affine} on the old slots with the last slot fixed).
+
+Order complete encodings by the prefix key, then the section and
+finally the lift. Keep their minimum over the last slot and all maps
+attaining it, as a coset. Indeed every isomorphism carries a last-slot
+choice to such a choice, and equal encodings identify the full
+projected lattices by \eqref{eq:lift}. One minimizing stabilizer and
+differences of the tied maps generate the full group. There are
+$b2^{b-1}$ transitions, for a total cost $2^{b+o(d)}\poly(B)$.
+If there are several types they may be treated as ordered summands.
+
+\paragraph{Reduction of a rational action.}
+Fix a common structure for $J$ on $P\otimes\Q$. Apply
+Lemma~\ref{lem:block} to each rational isotypic component of rank $e$.
+In its notation there are $b$ copies of the projected space and a
+primitive dimension $t$ with $bt\le e$. Put $T=\lceil\log(2d)\rceil$.
+For $t>T$ the local restriction to a trivial or standard alternating
+action costs at most $O(b\sqrt t\log^2(2t))$ bits of index. Summing
+over these components costs $o(d)$ since
+$\sup_{t>T}\log^2(2t)/\sqrt t=o(1)$. Keep the small local groups
+for $t\le T$. Call the resulting subgroup $J'$. Use the following
+ordered layers of coordinates in the equivariant embedding.
+
+\begin{itemize}
+\item If $t=1$ the local action on all multiplicity copies is the
+same scalar sign. In a common basis, each multiplicity coordinate
+gives one signed layer of $b\le e$ positions.
+\item If $t\ge2$ and the local group is small or trivial, keep its
+whole space in one slot. There are $b\le e/2$ slots, so the subset
+calculation suffices.
+\item For copies of the standard representation of $A_m$, embed each
+copy as the sum-zero space on $m$ letters, using the common local
+coordinates in all $b$ blocks. For $m\le T$ keep the whole block as
+one slot of local order at most $m!$. Otherwise each multiplicity
+coordinate gives one permutation layer on
+$bm\le e(1+1/T)$ positions, since $b(m-1)\le e$. Use the signed
+algorithm and restrict to the actual permutations.
+\end{itemize}
+
+Choose an integer lattice $P'$ respecting these layers and slots.
+For a small local action take the sum of the images of a basis
+lattice under the local group, identically in all slots of its type.
+For permutation layers use the integer coordinate lattice.
+Clear denominators in the common equivariant embedding $\iota$ so that
+$\iota(P)\subseteq P'$. Let $V$ be its rational image and $S=P'\cap V$.
+Within each initial class of exponent $s$, take
+$c=s[S:\iota(P)]$. Then $cS\subseteq\iota(L)$, and
+\[
+ \widehat L=\iota(L)+cP',\qquad
+ \widehat L\cap V=\iota(L).
+\]
+Indeed an element of $cP'$ lying in $V$ belongs to $cS$.
+The extension is full rank and preserves exactly the desired
+$J'$-transporters. Its dimension is polynomial in $d$.
+
+Process the layers in order. To the already matched prefix projection
+append the next layer by matching its section in the enlarged prefix
+and then the lift in \eqref{eq:tensor}. At each step restrict back to
+the image of $J'$ on this prefix, lifting through the kernel when
+needed. For the next tensor comparison bundle all old multiplicity
+coordinates at the same position into a single vector slot. Their
+action is synchronized by this restriction, so the local order bound
+still holds. The whole old axis uses at most $d(1+1/T)$ slots.
+There are polynomially many layers and each costs at most
+$2^{d/2+o(d)}\poly(B)$ per input, apart from amplification and sorting.
+
+Finally write $J=\bigcup_i J'r_i$ with $2^{o(d)}$ cosets. Include all
+$r_i L$ in the batch before embedding, using the same structure
+throughout. Pull the maps back and merge their records. Every true
+map occurs since it has the form $h r_i$ with $h\in J'$. The group
+operations use the faithful domains of Lemma~\ref{lem:domain} or the
+slot actions, represented by the regular action of the small local
+groups and the permutations of positions.
+
+All sections, projections and lifts can be computed by integer normal
+forms from the original coordinates of the current extended lattice.
+They have polynomial bit length since the lattices contain a common
+integer multiple of their ambient lattice of polynomial bit length.
+To amplify, condition at each new modulus node on its input batch and
+repeat the independent pools. There are at most $2^{o(d)}\poly(B)$ such modulus nodes per original
+input, including all coset images and layers. The log orders of all acting groups are polynomial in the input
+parameters, by reduction modulo three in their integral actions.
+A union bound over the nodes, object pairs and their maps therefore
+costs only a factor polynomial in $B$ and $\log(2M/\delta)$.
+Use the same error allocation for constructing the common structure.
+Testing membership in $J$ and checking the final images of integer bases
+directly ensure validity of all reported maps.
+\end{proof}
+
+\section{The cost of a geometric chain}\label{sec:rate}
+
+Fix one ordinary call of rank $d$. We measure work by twice its binary
+logarithm, suppressing polynomial factors in the bit length and
+logarithmic dependence on batch size. Thus a choice with at most $M$
+outcomes contributes $\log M$ to the cost of each continuation, by
+Lemma~\ref{lem:birthday}. We first omit rounding, repetition and
+polynomial multiplicities of child requests.
+
+Let $P$ be the sum of these logarithms along the prefix leading to the
+current set of $N$ points of rank $k$, before making the next choice.
+Write
+\[
+ s=\log N,\qquad F=P+s.
+\]
+If the child has $N'$ points, put $s'=\log N'$. An angle step draws just
+an anchor, so $F'\le F+s'$. A witness step that continues in a fibre
+draws an anchor and then a class with at most $N/N'$ choices. Hence
+$P'\le P+2s-s'$ and $F'\le F+s$. This cancellation lets us charge a
+witness to the dimensions it removes.
+
+\begin{lemma}\label{lem:chain}
+At each position of the chain, up to a possible final angle step
+whose child has rank at most $d/5$, we have
+\begin{equation}\label{eq:potential}
+ F\le \tfrac{21}{8}(d-k)+\tfrac32 k+o(d),\qquad
+ F+s\le 3(d-k)+\tfrac32 k+o(d).
+\end{equation}
+There are $O(1+d/\log^2(2d))$ sampling stages. If an ordinary child
+of rank $r$ is assigned cost $3r$, each operation, including that final
+step and the cost of reaching it, has cost at most $3d+o(d)$.
+\end{lemma}
+
+\subsection{How much an angle or a witness costs}
+Let $A(p,t)$ denote the maximum size of a set of unit vectors in
+$\R^p$ with all off-diagonal inner products at most $t$. For fixed
+$0<t\le 1/2$ the Kabatiansky--Levenshtein bound
+\cite[Theorem~4]{kl}, in the form of \cite[Eq.~(2.6)]{cz}, gives
+\begin{equation}\label{eq:rate}
+ \log A(p,t)\le pR(t)+o(p),\qquad
+ R(t)=(1+y)\log(1+y)-y\log y,\qquad
+ y=\tfrac12\big((1-t^2)^{-1/2}-1\big).
+\end{equation}
+Set $R(0)=0$. In fact $A(p,0)\le 2p$. For the Gram matrix of $M$
+such points, each off-diagonal entry $z$ satisfies $z^2\le -z$.
+All entries together sum to a nonnegative number, so the squared
+Frobenius norm is at most $2M$. The trace--rank inequality gives
+$M^2\le 2pM$. By monotonicity of $A$ and continuity of $R$, a finite
+grid in $[0,1/2]$ now gives, for every $\epsilon>0$,
+\begin{equation}\label{eq:uniform-rate}
+ \log A(p,t)\le p(R(t)+\epsilon)+O_\epsilon(1)
+ \qquad (p\ge 1,\ 0\le t\le 1/2).
+\end{equation}
+Indeed, use the next grid point above $t$, taking the oscillation of
+$R$ on each grid interval below $\epsilon/2$. The finitely many small
+dimensions are absorbed in the constant.
+
+At radius $\rho$ put $h=\max\{0,1-\lambda^2/(2\rho^2)\}$. The
+separation of the points gives $s\le\log A(k,h)$, with $h\le 1/2$.
+Index the angle steps covered by \eqref{eq:decay} from $i=2$.
+Write $a_i$ for their scores and $h'_i$ for the parameter immediately
+after their projections. Define
+\[
+ c=\tfrac35,\qquad
+ C_i=R\bigl(a_i/(1+a_i)\bigr)+c h'_i R(a_i),\qquad
+ S_j=R(1/2)+\sum_{i=2}^{j} C_i .
+\]
+Take $j=1$ before the first such step. Set $H_1=R(1/2)$ and
+$H_j=R(1/(j+1))+\tfrac3{10}R(1/j)$ for $j\ge2$.
+Since $a_j\le 1/j$ and $h'_j\le 1/2$, we have $C_j\le H_j$.
+
+\paragraph{An angle charges the dimensions present at its start.}
+For $a=a_i$ join pairs whose score is strictly greater than $a$.
+Let $\Delta$ be the maximum degree and $D=\log(1+\Delta)$.
+The closed neighbourhood of $x$ lies in the ball in $W_x$ centred at
+$ax$ with radius $\rho\sqrt{1-a^2}$. Indeed the squared distance to
+$ax$ of a neighbour $y$ is $\rho^2(1+a^2-2at_{xy})$, and the same
+inequality holds for $y=x$. Lift the ball to the sphere of the same
+radius by adding one nonnegative coordinate. Distances can only
+increase. With $h'=h'_i$, \eqref{eq:decision} yields
+\[
+ D\le \log A(w+1,h')\le wR(h')+o(d)
+       \le \frac{R(h')}{q(h')}\,s+o(d).
+\]
+Greedy independent sets in the parent and in the chosen class retain at
+least a fraction $2^{-D}$ in each. In the latter case the normalized
+inner products after projection are bounded by
+$(a-a^2)/(1-a^2)=a/(1+a)$. Thus
+\[
+ s\le D+\log A(k,a),\qquad
+ s'\le D+\log A\bigl(k,a/(1+a)\bigr).
+\]
+By \eqref{eq:price} in Section~\ref{sec:scalars},
+$\alpha=R(h')/q(h')\le h'/(h'+5/3)\le 3/13$. Substituting the first
+bound on $s$ and solving for $D$ gives
+\[
+ D\le \frac{\alpha}{1-\alpha}\,kR(a)+o(d)
+       \le c h' k R(a)+o(d),\qquad s'\le kC_i+o(d).
+\]
+We justify accumulation of all error terms below.
+
+\paragraph{A continuing witness charges the dimensions it removes.}
+If the second test in \eqref{eq:decision} fails, then
+$s\le q(h')w\le q(h)w$. If the best eligible score is nonpositive or
+absent, all positive-score neighbours of $x$ belong to $W_x$.
+In the graph of positive scores each closed neighbourhood has size at
+most $A(w,h)$ and every independent set has size at most $2k$. Thus
+\[
+ s\le \log(2k)+\log A(w,h)\le wq(h)+o(d)
+\]
+by \eqref{eq:price}. The remaining possibility is $w\ge d/5$. After
+the most recent angle $j$ the number of points can only decrease
+until the next angle, so $s\le dH_j+o(d)\le 5wH_j+o(d)$.
+Before any angle the initial layer gives the same estimate with $j=1$.
+
+\subsection{Uniformity over a growing number of steps}
+We first show that large $i$ contribute little even without an
+asymptotic rate estimate. Uniformly for integers $2\le i\le d+1$,
+\begin{equation}\label{eq:tensor-tail}
+ \log A(d,1/i)=O\bigl(d\log(2i)/i^2+\log(2d)\bigr).
+\end{equation}
+For $i=2,3$ use disjoint balls of radius $1/2$ about the points inside
+a ball of radius $3/2$. Otherwise put $t=1/i$ and let $b$ be the
+least positive integer with $e(1+d/b)t^2\le 1/4$, where $e$ is the base
+of the natural logarithm. For a code of size $M$ write $z_{uv}$ for
+its Gram entries. The Gram matrix of the $b$th tensor powers has
+rank at most $D_b=\binom{d+b-1}{b}$. Taking its trace and squared norm
+gives $\sum_{u,v} z_{uv}^{2b}\ge M^2/D_b$. Also
+$\sum_{u,v} z_{uv}^{2b+1}=\|\sum_u u^{\otimes(2b+1)}\|^2\ge0$.
+The polynomial $z^{2b}(1+z/t)$ is nonpositive for $z\le -t$ and is
+at most $2t^{2b}$ on $[-t,t]$. Summing it over all entries gives
+\[
+ \frac{M^2}{D_b}\le (1+1/t)M+2t^{2b}M^2,\qquad
+ D_b t^{2b}\le [e(1+d/b)t^2]^b\le 4^{-b}.
+\]
+It follows that $M\le 2D_b(1+1/t)$. Since
+$b=\lceil4edt^2/(1-4et^2)\rceil=O(1+dt^2)$ and
+$\log D_b\le b\log(e(1+d/b))=O(b\log(2i))$, this proves
+\eqref{eq:tensor-tail}.
+
+At an angle, \eqref{eq:decision} gives $w\le4(s+1)$.
+Equation~\eqref{eq:uniform-rate} therefore gives
+$D\le(3/13+4\epsilon)s+O_\epsilon(1)$. Fix a small absolute
+$\epsilon$ so the coefficient is less than one. From
+$s\le D+\log A(k,a_i)$ and \eqref{eq:tensor-tail}, the parent at angle
+$i$ satisfies
+\[
+ s=O\bigl(d\log(2i)/i^2+\log(2d)\bigr).
+\]
+There are at most $d$ angles since each removes at least one dimension.
+For $m$ counted angles the sum of the parent values of $s$ is
+$O(d+m\log(2d))$. At each continuing witness the preceding estimates
+give $s=O(w+\log(2d))$, using $s=O(d)$ when $w\ge d/5$.
+The witness spaces removed along the chain are mutually orthogonal.
+For $m_W$ continuing witnesses the corresponding sum is therefore
+$O(d+m_W\log(2d))$. Every such parent exceeds the small-graph threshold
+$\lceil\log(2d)\rceil^2$. Consequently
+$m+m_W=O(d/\log^2(2d))$, with a bounded number of additional choices
+at termination.
+
+For any fixed $I$, the first $I$ angles incur total error $o(d)$ by
+\eqref{eq:uniform-rate}. For the others use $s'\le s$ and the last
+display. Their entire contribution to the increase of $F$ is at most
+\[
+ O\left(d\sum_{i>I}\frac{\log(2i)}{i^2}\right)+o(d).
+\]
+The sum of the positive errors in the witness estimates is bounded
+by $\epsilon d+O_\epsilon(m_W\log(2d))+o(d)$, using
+\eqref{eq:uniform-rate} on the removed ranks. Indeed, the estimate
+using the last angle when $w\ge d/5$ is needed at most five times,
+and every single angle estimate is uniform up to $o(d)$.
+Taking $d$ to infinity first, then $\epsilon$ to zero and $I$ to
+infinity, gives total error $o(d)$ uniformly for all prefixes.
+
+\subsection{Charging a dimension until it leaves}
+The active spaces are nested, so choose an orthonormal basis of the
+initial $d$-space adapted to them. Charge every dimension $R(1/2)$
+initially. This pays for the initial $F=s$ up to $o(d)$. At angle $i$
+charge every dimension still present before projection $C_i$. At
+a continuing witness charge the $w$ dimensions of $W$ an additional
+$s/w$ each. These charges suffice by the two updates for $F$.
+The scalar inequalities \eqref{eq:scalar} of Section~\ref{sec:scalars}
+give
+\[
+ S_j+H_j\le \tfrac32,\qquad
+ S_j+\max\{q(h),5H_j\}\le\tfrac{21}{8}.
+\]
+Here $h$ is taken at the prefix in question. In particular any
+dimension that has left costs at most $21/8$, by using the second
+inequality at its departure. A dimension still present costs at most
+$S_j$. This proves the first inequality in \eqref{eq:potential}.
+
+To include one further $s$, distribute the bound $dH_j+o(d)$ over
+all $d$ dimensions. For the retained dimensions use $S_j+H_j\le3/2$.
+When $j\ge2$, we have $H_j\le H_2<0.319$, and
+$21/8+0.319<3$. When $j=1$ the departed dimensions have so far cost
+at most $6R(1/2)$ each, since $q(h)\le7/4\le5R(1/2)$. The additional
+$H_1$ gives $7R(1/2)<3$. This proves the second inequality.
+
+\subsection{Charging the actual requests}
+The following costs include the prefix leading to the operation.
+They omit uniform $o(d)$ terms. In the flag case Lemma~\ref{lem:flag}
+bounds the number of possible adjacent pairs by $2^{w+o(d)}$ in
+total. A direction and a coarse class add a factor of at most $2N$.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Operation & Doubled logarithmic cost\\
+\midrule
+Gram table and all row classes & $P+4s=F+3s$\\
+Side blocks, $W$ or a direct split after the anchor & $F+3k/2$\\
+Side blocks after choosing a full fibre & $F+s+3v/2$\\
+Ordinary children after the flag and class choices & $F+s+w+3v/2$\\
+Reading the rows for each flag sample & $F+s+w+2s$\\
+Small Gram graph and matching its lattice & $P+k$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indeed, a quadratic table costs $4s$ and an ordinary child of rank at
+most $\lceil k/2\rceil$ costs at most $3k/2+O(1)$. After choosing a
+full fibre the prefix costs at most $F+s-s'$. Reading the selected
+row or scanning the points once per such choice fits within $P+4s$.
+The small graph has quasipolynomially many vertices in $d$, so its
+canonization and group computation \cite{canongraph,babai,wiebking} cost
+$2^{o(d)}$ times a polynomial in the bit length.
+Lemma~\ref{lem:slot} costs $k+o(d)$ to match the underlying lattice.
+By Lemma~\ref{lem:merge} the parent assembles only once per direct
+request after its children have merged their samples. This adds at most
+$k+o(d)$ to the prefix at the last direct choice, even if the
+children make many further choices.
+
+We have $s\le 0.402k+o(d)$ by \eqref{eq:rate}. At a flag $w<k/2$
+and $v=k-w$, so
+\[
+ 3s\le 3k/2+o(d),\qquad w+2s\le 3k/2+o(d),\qquad
+ w+3v/2\le 3k/2,\qquad w+k\le 3k/2 .
+\]
+Thus \eqref{eq:potential} bounds each row and the assembly work by
+$3d+o(d)$. Initial layer preparation by Lemma~\ref{lem:layers} costs
+$2d+o(d)$ and initial assembly costs $d+o(d)$.
+
+Finally, a continued fibre of rank $r\le d/5$ can be handed directly to
+an ordinary child. Apply the first bound of \eqref{eq:potential} at
+that fibre to bound the prefix. For a final angle with such a child
+use the parent's $F$ instead, which already includes its anchor cost.
+Replacing the parent's $k$ by $r\le k$ in the right side of the first
+bound only increases it. Either way, including the child and omitting
+$o(d)$ gives
+\begin{equation}\label{eq:cutoff}
+ \frac{21}{8}(d-r)+\frac32 r+3r
+ \le \left(\frac45\cdot\frac{21}{8}+\frac15\cdot\frac92\right)d=3d .
+\end{equation}
+This finishes the proof of Lemma~\ref{lem:chain}. The same threshold
+$d/5$ that forces \eqref{eq:decay} thus allows the ordinary recursion
+to resume at cost $3d/2$ in undoubled logarithms.
+
+\section{Two estimates for the spherical code rate}\label{sec:scalars}
+
+We prove the two inequalities used in the time bound. The first controls
+the strict neighbours at a single projection. The second sums the costs
+along a chain, including the cost of releasing a dimension. With
+$q(h)=1/4+3h$ and $c=3/5$, the claims are
+\begin{align}
+ (h+5/3)R(h)&\le hq(h) \quad (0\le h\le 1/2),\label{eq:price}\\
+ S_j+H_j&\le 3/2,\qquad
+ S_j+\max\{q(h),5H_j\}\le 21/8. \label{eq:scalar}
+\end{align}
+For \eqref{eq:scalar}, let $u_i=1/i$, $r_i=R(u_i)$ and $p(a)=a/(1+a)$.
+Recall that the angle steps have $0<a_i\le u_i$ for $2\le i\le j$.
+With $h'_i$ measured just after projection and $h$ at the current
+position, we have
+\begin{align*}
+ S_j&=r_2+\sum_{i=2}^j\bigl(R(p(a_i))+c h'_iR(a_i)\bigr),\\
+ H_1&=r_2,\qquad H_j=r_{j+1}+.3r_j\quad(j\ge2).
+\end{align*}
+Only the radius decrease at angle steps and monotonicity of the
+radius between them will be needed.
+
+\subsection{Rational bounds for the elementary functions}
+
+All terminating decimals below denote rationals. Put
+$z=\sqrt{1-t^2}$, $y=(1/z-1)/2$ and $\ell(t)=-\ln(1-t^2)$.
+Writing $E(\ell(t))=R(t)$ and $G(\ell(t))=R(p(t))$, we have, for
+$0<t\le1/2$,
+\begin{align*}
+ R(t)&=\frac{\ln(1+y)+y\ln(1+1/y)}{\ln 2},\\
+ E'(\ell(t))&=\frac{\ln((1+z)/(1-z))}{4z\ln 2},&
+ G'(\ell(t))&=\frac{1-t}{1+2t}E'(\ell(p(t))).
+\end{align*}
+The power series
+\[
+  \operatorname{atanh}(z)/z=\sum_{m\ge0}z^{2m}/(2m+1)
+\]
+increases with $z$, which decreases with $t$. Both derivatives are
+positive and decreasing, so $E$ and $G$ are increasing and concave. In the original variable $R$ is convex, since
+\[
+ R''(t)=\frac{(3-2z^2)\operatorname{atanh}(z)-z}{z^5\ln 2}\ge0.
+\]
+The values at $t=0$ follow by continuity.
+
+The following table bounds the rates and derivatives. In each of
+the last three columns the integer shown is a lower bound on the
+scaled quantity in the heading. Adding one gives an upper bound. A dash
+indicates an unused entry.
+\[
+\begin{array}{c@{\qquad}r@{\qquad}r@{\qquad}r}
+\toprule
+t & 10^8 z & 10^5 R(t) & 10^4 E'(\ell(t))\\
+\midrule
+ 1/2 &86602540&40141&10969\\
+ 1/3 &94280904&19737&13486\\
+ 1/4 &96824583&12109&15372\\
+ 1/5 &97979589&8299&16877\\
+ 1/6 &98601329&6090&18127\\
+ 1/7 &98974331&4683&\text{--}\\
+ 1/8 &99215674&3726&\text{--}\\
+ 1/9 &99380798&3044&\text{--}\\
+ 1/10&99498743&2538&\text{--}\\
+ 1/25&99919967&509&\text{--}\\
+ 3/8 &92702481&24158&\text{--}\\
+\bottomrule
+\end{array}
+\]
+Here are rational checks for the entries. Square the two proposed
+endpoints for $z$. For any logarithm write its argument as $2^b x$
+with $1\le x\le2$ and $b$ integral. Use $\ln 2$ from the same formula
+at $x=2$. With $v=(x-1)/(x+1)$, integration of the geometric series gives
+\[
+ 0\le\ln x-2\sum_{m=0}^{7}\frac{v^{2m+1}}{2m+1}
+ \le\frac{2v^{17}}{17(1-v^2)}<1.1\cdot10^{-9}.
+\]
+For $R$ use the two endpoints of $y$ separately, since
+$\ln(1+y)+y\ln(1+1/y)$ increases in $y$. For $E'$ use the two
+endpoints of $z$ separately. For example, at $t=1/2$ these bounds give
+$.07735026<y<.07735028$, $.0745045<\ln(1+y)<.0745046$ and
+$2.6339157<\ln(1+1/y)<2.6339159$. The last logarithm is also
+$\ln((1+z)/(1-z))$. Substitution with $.6931471<\ln2<.6931472$
+gives the first row.
+
+\paragraph{The strict-neighbour bound.}
+At $h=0,1/25,1/8,1/4,3/8,1/2$ take the respective upper bounds
+$0,.006,.038,.122,.242,.402$ for $R(h)$. On each successive
+interval the line $mh+b$ joining its endpoint bounds majorizes $R$ by
+convexity. The difference $hq(h)-(h+5/3)(mh+b)$ is a quadratic
+with leading coefficient $3-m$. Completing the square gives its
+minimum over the real line as
+\[
+ -\frac{5b}{3}-\frac{(1/4-5m/3-b)^2}{4(3-m)}.
+\]
+The successive triples of slope, intercept and minimum are
+\[
+\begin{array}{rrr}
+\toprule
+ m& b&\text{minimum}\\
+\midrule
+ 3/20&0&0\\
+ 32/85&-77/8500&3694691/1705950000\\
+ 84/125&-23/500&91/24250\\
+ 24/25&-59/500&453/42500\\
+ 32/25&-119/500&1543/483750\\
+\bottomrule
+\end{array}
+\]
+All five minima are nonnegative, proving \eqref{eq:price}.
+
+\subsection{The three series bounds}
+
+We will use
+\begin{equation}\label{eq:series}
+ L=\sum_{i\ge2}r_i<1.317,\qquad
+ J=\sum_{i\ge2}\frac{r_i}{i+1}<.260,\qquad L-J<1.061 .
+\end{equation}
+To bound the tails using only the nine tabulated $r_i$, put
+$f(x)=(1+2\ln(2x))/(4x^2\ln 2)$. For $i\ge2$,
+\[
+ f(i)\le r_i\le \frac{i^2}{i^2-1}f(i).
+\]
+Indeed $1/(4i^2)\le y\le1/(4(i^2-1))$ at $t=1/i$.
+For the lower bound use monotonicity in $y$ and
+$(1+y)\ln(1+y)\ge y$. For the upper bound the concave function
+$(1+y)\ln(1+y)-y\ln y$ is at most its tangent
+$y\ln(4i^2)-\ln(1-1/(4i^2))$ at $y=1/(4i^2-1)$. Now use
+$-\ln(1-x)\le x/(1-x)$.
+
+For $m=2,3,4,5$ the function $x^{2-m}f(x)$ is decreasing and convex
+on $[2,\infty)$ by differentiation. Its integral from $a$ to infinity is
+\[
+ I_m(a)=\frac{1+2\ln(2a)+2/(m-1)}{4(m-1)a^{m-1}\ln2}.
+\]
+For $i\ge11$ we have $i^2/(i^2-1)\le 1+(121/120)i^{-2}$.
+Integrating the upper bounds on each interval
+$[i-1/2,i+1/2]$ dominates the midpoint value by convexity.
+For the lower bound on the weighted tail,
+$1/(i+1)\ge (11/12)/i$, and we integrate on $[i,i+1]$.
+Consequently, with $a=21/2$,
+\begin{align*}
+ \sum_{i\ge11}r_i
+ &\le I_2(a)+(121/120)I_4(a)<.31303,\\
+ \sum_{i\ge11}\frac{r_i}{i+1}
+ &\le I_3(a)+(121/120)I_5(a)<.01330,\\
+ \sum_{i\ge11}\frac{r_i}{i+1}
+ &\ge (11/12)I_3(11)>.01117.
+\end{align*}
+The logarithm bounds above give $\ln21<3.044523$ and
+$\ln22>3.091042$. Summing the first nine rows gives
+\[
+ \sum_{i=2}^{10}r_i\le1.00376,\qquad
+ .24524<\sum_{i=2}^{10}r_i/(i+1)<.24526.
+\]
+In particular $L-J<1.00376+.31303-.24524-.01117<1.061$, proving
+\eqref{eq:series}.
+
+\subsection{Dimensions still present}
+
+An angle smaller than $u_i$ reduces the two rates in its own
+summand but may leave a larger radius for subsequent summands.
+Measure the change in log squared radius by
+$\delta_i=\ell(u_i)-\ell(a_i)\ge0$. Each angle multiplies the squared
+radius by $1-a_i^2$, and the other projections can only reduce it.
+Since $\prod_{l=2}^i(1-u_l^2)=(i+1)/(2i)$, the definition of $h'_i$
+gives
+\begin{equation}\label{eq:radius-loss}
+ h'_i\le 1-\frac{i}{i+1}\exp\Bigl(-\sum_{l=2}^i\delta_l\Bigr)
+ \le u_{i+1}+(1-u_{i+1})\sum_{l=2}^i\delta_l .
+\end{equation}
+The middle expression is nonnegative, so this also holds when $h'_i=0$.
+
+For $2\le i\le j$ apply the tangent bounds for $G$ and $c u_{i+1}E$
+at $v_i=\ell(u_i)$. In the term involving $\sum_{l=2}^i\delta_l$
+use $E(\ell(a_i))\le r_i$. This gives
+\begin{align*}
+ R(p(a_i))+c h'_i R(a_i)
+ &\le r_{i+1}+c u_{i+1}r_i
+      -\delta_i\bigl(G'(v_i)+c u_{i+1}E'(v_i)\bigr)\\
+ &\hspace{1em}{}+c(1-u_{i+1})r_i\sum_{l=2}^i\delta_l .
+\end{align*}
+Sum over $i$, extending the positive sums to infinity and retaining the
+tail of $\sum r_{i+1}$ on the left. Exchanging the finite sum over $l$
+with the convergent series gives
+\begin{align*}
+ S_j+\sum_{i>j}r_{i+1}
+ &\le L+cJ+\sum_{l=2}^j\delta_l B_l,\\
+ B_l&=c\sum_{i\ge l}(1-u_{i+1})r_i-G'(v_l)-c u_{l+1}E'(v_l).
+\end{align*}
+For $l\ge3$, concavity gives $G'(v_l)\ge G'(v_3)=(2/5)E'(v_4)>.61$.
+Thus $B_l<.6(1.061-2\cdot.400/3)-.61<0$.
+At $l=2$, $G'(v_2)=E'(v_3)/4>.337$, $E'(v_2)>1.096$ and
+$\delta_2\le\ln(4/3)<.288$. Hence
+\[
+ S_j+\sum_{i>j}r_{i+1}
+ <1.317+.6\cdot.260+.288(.6\cdot1.061-.337-.2\cdot1.096)<1.5.
+\]
+
+The tail covers $H_j$ when $j\ge2$. For $j=2$ the table gives
+$\sum_{m=4}^8r_m>.319>H_2$. For $m\ge j+2$ the two bounds by $f$
+imply $m^2 r_m\ge(j^2-1)r_j$. If $j\ge3$, we obtain
+\[
+ \sum_{m\ge j+2}r_m\ge (j^2-1)r_j\sum_{m\ge j+2}m^{-2}
+ \ge\frac{j^2-1}{j+2}r_j\ge1.3r_j\ge H_j .
+\]
+For $j=1$ use $2r_2<1.5$. This proves the first part of
+\eqref{eq:scalar}.
+
+\subsection{Dimensions released along the chain}
+
+For $j=1,2$ the respective upper bounds on $S_j+5H_j$ are
+$6\cdot.402$ and $.402+6\cdot.319$. For $j\ge3$ we have
+$H_j\le H_3<.182$, so $S_j+5H_j\le1.5+5\cdot.182$.
+All three bounds are less than $21/8$.
+
+It remains to bound $S_j+q(h)$. When $h=0$, use $S_j+1/4\le7/4$.
+For $h>0$ the radius bound gives
+\[
+ h\le1-\tfrac12\exp\Bigl(\sum_{i=2}^j\ell(a_i)\Bigr)
+ \le\tfrac12-\tfrac12\sum_{i=2}^j\ell(a_i).
+\]
+Using $h'_i\le1/2$ we find
+\[
+ S_j+q(h)\le r_2+\tfrac74+\sum_{i=2}^j D(\ell(a_i)),
+ \qquad D(v)=G(v)+.3E(v)-1.5v.
+\]
+This function is concave. With $\ln(25/24)>.04082$ the table gives
+$D(v_5)<.06091+.3\cdot.083-1.5\cdot.04082<.025$.
+The two derivatives are bounded by
+\begin{align*}
+ 0&<D'(v_5)=(4/7)E'(v_6)+.3E'(v_5)-1.5<.05,\\
+ D'(v_4)&=\tfrac12 E'(v_5)+.3E'(v_4)-1.5<0 .
+\end{align*}
+The maximum lies in $[v_5,v_4]$, so the tangent at $v_5$ and
+$v_4=\ln(16/15)<.07$ give $D(v)<.025+.05\cdot.07<.030$.
+On $[0,v_5]$ the function increases from zero. Thus the terms
+$i=2,3,4$ contribute at most $.090$ in total, and for $i\ge5$
+we can replace $a_i$ by $u_i$ and extend the sum to infinity.
+Since $\prod_{i\ge5}(1-i^{-2})=4/5$,
+\begin{align*}
+ S_j+q(h)
+ &\le r_2+\tfrac74+.090
+    +L-\sum_{i=2}^5 r_i+.3\Bigl(L-\sum_{i=2}^4 r_i\Bigr)
+    -1.5\ln(5/4)\\
+ &<.402+\tfrac74+.090+1.317-.800
+       +.3(1.317-.718)-1.5\cdot.22314\\
+ &<2.604<21/8 .
+\end{align*}
+This completes \eqref{eq:scalar}.
+
+\section{From a chain to the entire computation}\label{sec:finish}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Run the ordinary comparison of Section~\ref{sec:geometry} on the two
+inputs, using a separate pool on each side even when comparing
+an input with itself. We give the remaining details for the time,
+bit lengths and error budget. All sampling multiplicities in the
+geometric recursion may be chosen using the original rank $n$.
+
+\paragraph{Summing the work.}
+First omit amplification. Give the initial request weight one.
+Divide the weight equally among the copies at a sampling step and
+among the children of any deterministic split. If the recorded
+logarithms of support bounds sum to $P$, the square-root pool sizes
+contribute a factor at most $2^{P/2+O(t)}$ to the reciprocal weight
+after $t$ choices. With polynomially many repetitions per choice and
+at most polynomially many children at a split, this becomes
+\[
+                         2^{P/2+O((t+1)\log(2n))}.
+\]
+A request common to several continuations is made once, at the
+prefix where it is first determined. Its weight is measured there.
+The same applies to assembly after merging the child samples.
+At each level the weights sum to at most one.
+
+The table in Section~\ref{sec:rate} charges the work at a prefix
+including the term $P$ in doubled logarithms. Thus the work of all
+prefixes at a fixed level is bounded by the largest ratio of local
+work to prefix weight. In particular, if a call of rank $d$ hands off
+to an ordinary child of rank $r$, the doubled prefix cost plus $3r$
+is at most $3d+o(d)$ by Lemma~\ref{lem:chain}. On entering that child
+subtract $3r$ and apply the same estimate with $r$ in place of $d$.
+This telescopes along every path. The terminal cost at fixed rank is
+polynomial in the current bit length.
+
+The ordinary ranks decrease at least geometrically up to rounding,
+with sum at most $2n+O(\log(2n))$. Uniform errors $o(d)$ therefore
+sum to $o(n)$, by separating the finitely many small ranks from the
+rest. The number of choices on any path is
+\[
+ O\left(\sum_d (1+d/\log^2(2d))\right)
+                  =O(\log(2n)+n/\log^2(2n)),
+\]
+where the sum runs over the ordinary calls on the path. For the
+equality, split at $d=\sqrt n$ and use geometric decrease on either
+side. Hence the loss for repetitions, rounding and deterministic
+splits is $2^{o(n)}$. There are only polynomially many levels.
+Batch costs that are linear in the number of requests can be
+distributed equally among requests of the same kind and rank, using
+a uniform bound on bit lengths. This proves the claimed exponent
+for all requests together.
+
+\paragraph{Rational coordinates.}
+At a single ordinary node, store the starting lattice and the vectors
+of each original layer. The span removed in forming successive layers
+can be computed using independent lifts of their vectors to the
+starting lattice. For a bit bound, choose these lifts reduced modulo
+the section already removed. In detail, normalize the rational form
+by a common denominator. Its largest eigenvalue and the reciprocal
+of its smallest eigenvalue are at most $2^{\poly(d)(B'+1)}$ for
+local input length $B'$, by the trace and determinant. Every
+nonzero projected lattice has minimum at most the largest original
+basis length, since some projected basis vector is nonzero.
+Given the previously lifted independent vectors, subtract integer
+multiples so that the component in their span is in their centred
+parallelepiped. Each next lift has length at most the largest basis
+length plus the sum of the preceding lift lengths. Over $d$ lifts
+this costs only $O(d)$ additional bits in the norm. These reductions
+are implemented by solving for the projection coefficients and rounding.
+
+Along a marked chain one can recompute the retained rows by projecting
+their original rows off the joint span of the removed anchor axes and
+witness spaces. Each such new space is spanned by projections of
+original rows, so adjoining its span amounts to adjoining those
+original rows. Discarded side spaces are orthogonal to all subsequent
+retained rows. Recomputing the joint Gram system therefore avoids
+successive multiplication of denominators. Subspace bases use at most
+$d$ independent columns. A final flag in a witness space uses
+$O(\log(2d))$ nested refinements as in Lemma~\ref{lem:flag} and has no
+further marked continuation.
+
+Projections of a lattice with a rational basis are computed by projecting
+its generators and taking a basis of the image by integer normal form.
+Once denominators are cleared, the determinantal bounds for bases,
+kernels and sections multiply the maximal coordinate bit length by
+$d^{O(1)}$ per such change of coordinates. In an ordinary child one can
+use its original projected basis before conversion to a common
+representative. In particular the auxiliary tensor coordinates of
+Section~\ref{sec:glue} are internal to a single assembly. They do not
+become the input basis of a new geometric call. Each isometry between
+two integral bases has entries bounded in absolute value by the square
+root of the ratio of the largest source eigenvalue to the smallest
+target eigenvalue. This also bounds products of maps along a tree path.
+Over the ordinary depth $O(\log(2n))$, coordinate lengths are bounded
+by $2^{O(\log^3(2n))}(B+1)$. Fixed polynomial powers of this quantity
+contribute $2^{o(n)}\poly(B)$.
+
+\paragraph{Probability and acceptance.}
+Conditional on the earlier choices and their required group inclusions,
+each prescribed continuation meets its counterpart with probability
+at least $1/4$ per pair of pools. Repeating with fresh pools and keeping
+all records makes the failure probability for that continuation
+$2^{-\Omega(n^3)}$. For analysing one $h$ select any one matched pair
+of prefixes before studying the fresh draws. At execution all sampled
+prefixes are continued. This proves the conditional guarantee without
+conditioning on any future group or collision. Lemma~\ref{lem:merge}
+and the direct-sum assembly then preserve $h$ on return.
+
+There are at most $3^{n^2}$ isometries for each pair. The number of
+geometric requests even before the sharp cost estimate is at most
+$2^{O(n^2)}$ up to the polynomial repetitions absorbed in this bound.
+Indeed there are $O(n)$ rank decreases, each support has logarithm
+$O(n)$, and all deterministic splits have polynomial size. Each
+group or layer subroutine is invoked with a correspondingly small
+failure budget, including its internal amplification as in
+Lemma~\ref{lem:slot}. Thus a union bound over batches, pairs, maps
+and prefixes makes the probability of any required failure
+$2^{-\Omega(n)}$, with an absolute constant adjusted for small ranks.
+Random choices from finite sets can use rejection sampling with
+polynomially many attempts before declaring failure.
+
+Cap all trials at their indicated time and size bounds and reject if
+a required computation fails or exceeds its bound. On the successful
+event every ordinary class and group is complete. At the root verify
+all entries of a returned map are integral, its determinant is $\pm1$,
+and the equality in \eqref{eq:iso} holds on the original matrices.
+Check every generator in the same way against $G_1$. Thus even an
+unsuccessful computation cannot certify a false isometry. The total
+bit time is $2^{3n/2+o(n)}\poly(B)$.
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{ps}
+Wilhelm Plesken and Bernd Souvignier.
+\newblock Computing isometries of lattices.
+\newblock {\em Journal of Symbolic Computation}, 24:327--334, 1997.
+
+\bibitem{dshv}
+Mathieu Dutour~Sikiri{\'c}, Anna Haensch, John Voight, and Wessel P.~J. van
+  Woerden.
+\newblock A canonical form for positive definite matrices.
+\newblock In {\em Proceedings of the Fourteenth Algorithmic Number Theory
+  Symposium}, volume~4 of {\em The Open Book Series}, pages 179--195, 2020.
+
+\bibitem{hr}
+Ishay Haviv and Oded Regev.
+\newblock On the lattice isomorphism problem.
+\newblock In {\em Proceedings of SODA 2014}, pages 391--404, 2014.
+
+\bibitem{ajll}
+Divesh Aggarwal, Kaijie Jiang, Zihan Li and Yinchen Liu.
+\newblock An $n^{n+o(n)}$-time algorithm for the lattice isomorphism problem.
+\newblock \href{https://eprint.iacr.org/2026/1406}{Cryptology ePrint Archive,
+Paper 2026/1406}, 2026.
+
+\bibitem{minkowski}
+Hermann Minkowski.
+\newblock Zur Theorie der positiven quadratischen Formen.
+\newblock {\em Journal f{\"u}r die reine und angewandte Mathematik},
+  101:196--202, 1887.
+
+\bibitem{adrs}
+Divesh Aggarwal, Daniel Dadush, Oded Regev, and Noah Stephens-Davidowitz.
+\newblock Solving the shortest vector problem in {$2^n$} time using discrete
+  {Gaussian} sampling.
+\newblock In {\em Proceedings of STOC 2015}, pages 733--742, 2015.
+\newblock Theorem numbering from the
+\href{https://arxiv.org/abs/1412.7994}{full version, arXiv:1412.7994}.
+
+\bibitem{lll}
+A.~K. Lenstra, H.~W. Lenstra, and L.~Lov{\'a}sz.
+\newblock Factoring polynomials with rational coefficients.
+\newblock {\em Mathematische Annalen}, 261:515--534, 1982.
+
+\bibitem{mv}
+Daniele Micciancio and Panagiotis Voulgaris.
+\newblock A deterministic single exponential time algorithm for most lattice
+  problems based on {Voronoi} cell computations.
+\newblock {\em SIAM Journal on Computing}, 42:1364--1391, 2013.
+
+\bibitem{canongraph}
+L{\'a}szl{\'o} Babai.
+\newblock Canonical form for graphs in quasipolynomial time: Preliminary
+  report.
+\newblock In {\em Proceedings of STOC 2019}, pages 1237--1246, 2019.
+
+\bibitem{babai}
+L{\'a}szl{\'o} Babai.
+\newblock Graph isomorphism in quasipolynomial time.
+\newblock In {\em Proceedings of STOC 2016}, pages 684--697, 2016.
+
+\bibitem{wiebking}
+Daniel Wiebking.
+\newblock \href{https://doi.org/10.4230/LIPIcs.ICALP.2020.103}{Graph isomorphism in quasipolynomial time parameterized by treewidth}.
+\newblock In {\em Proceedings of ICALP 2020}, volume 168 of {\em LIPIcs}, pages
+  103:1--103:16, 2020.
+
+\bibitem{asch}
+M. Aschbacher.
+\emph{Finite Group Theory}, 2nd ed., Cambridge University Press, 2000.
+
+\bibitem{gorenstein}
+D. Gorenstein.
+\emph{Finite Groups}. Harper \& Row, 1968.
+
+\bibitem{klgroups}
+P. Kleidman and M. Liebeck.
+\emph{The Subgroup Structure of the Finite Classical Groups}.
+Cambridge University Press, 1990.
+
+\bibitem{ls}
+Vicente Landazuri and Gary~M. Seitz.
+\newblock On the minimal degrees of projective representations of the finite
+  {Chevalley} groups.
+\newblock {\em Journal of Algebra}, 32:418--443, 1974.
+
+\bibitem{spin}
+A. S. Kleshchev and P. H. Tiep.
+Small-dimensional projective representations of symmetric and alternating
+groups. \emph{Algebra \& Number Theory} 6 (2012), 1773--1816.
+
+\bibitem{jk}
+G. James and A. Kerber.
+\emph{The Representation Theory of the Symmetric Group}.
+Addison-Wesley, 1981.
+
+\bibitem{covers}
+C. Lassueur and N. Mazza.
+Endotrivial modules for the Schur covers of the symmetric and alternating groups.
+\emph{Algebras and Representation Theory} 18 (2015), 1321--1335.
+
+\bibitem{bb}
+L{\'a}szl{\'o} Babai.
+\newblock Local expansion of vertex-transitive graphs and random generation in
+  finite groups.
+\newblock In {\em Proceedings of STOC 1991}, pages 164--174, 1991.
+
+\bibitem{sims}
+Charles~C. Sims.
+\newblock Computational methods in the study of permutation groups.
+\newblock In John Leech, editor, {\em Computational Problems in Abstract
+  Algebra}, pages 169--183. Pergamon, 1970.
+
+\bibitem{fhl}
+Merrick~L. Furst, John~E. Hopcroft, and Eugene~M. Luks.
+\newblock Polynomial-time algorithms for permutation groups.
+\newblock In {\em Proceedings of FOCS 1980}, pages 36--41, 1980.
+
+\bibitem{maroti}
+Attila Mar{\'o}ti.
+\newblock On the orders of primitive groups.
+\newblock {\em Journal of Algebra}, 258:631--640, 2002.
+
+\bibitem{kl}
+G.~A. Kabatiansky and V.~I. Levenshtein.
+\newblock On bounds for packings on a sphere and in space.
+\newblock {\em Problems of Information Transmission}, 14:1--17, 1978.
+
+\bibitem{cz}
+Henry Cohn and Yufei Zhao.
+\newblock \href{https://arxiv.org/abs/1212.5966}{Sphere packing bounds via spherical codes}.
+\newblock {\em Duke Mathematical Journal}, 163:1965--2002, 2014.
+
+\end{thebibliography}
+\end{document}
