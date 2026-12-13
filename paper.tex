@@ -1,13 +1,73 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt,a4paper,twoside]{article}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,mathtools,amsthm,booktabs}
-\usepackage[margin=26mm,headheight=14pt]{geometry}
-\usepackage{microtype,xcolor,enumitem,fancyhdr}
-\definecolor{ink}{HTML}{173B54}
-\definecolor{link}{HTML}{12597A}
-\usepackage[colorlinks,linkcolor=link,citecolor=link,urlcolor=link,
- pdftitle={Lattice Isomorphism via Positive Inner Products},pdfauthor={},
- bookmarksnumbered=true]{hyperref}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage[sc,noBBpl]{mathpazo}
+\usepackage[a4paper,hmargin=30mm,top=30mm,bottom=30mm,
+            headheight=15pt,headsep=14pt,footskip=22pt]{geometry}
+\usepackage{etoolbox,microtype,booktabs,caption,enumitem,needspace,fancyhdr,titlesec}
+\usepackage[hidelinks,bookmarksnumbered=true,pdfdisplaydoctitle=true,
+            pdftitle={Lattice Isomorphism via Positive Inner Products},
+            pdfkeywords={lattice isomorphism, integral quadratic forms,
+                         computational group theory, spherical codes}]{hyperref}
+
+\linespread{1.035}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.7em}
+\setlist{itemsep=3pt,topsep=5pt}
+\setlist[itemize]{leftmargin=1.6em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=5000
+\predisplaypenalty=10000
+\raggedbottom
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection.\enspace #1}{\thesection.\enspace #1}}
+\renewcommand{\subsectionmark}[1]{}
+\fancyhead[LE,RO]{\small\thepage}
+\fancyhead[CE]{\small\scshape Lattice Isomorphism via Positive Inner Products}
+\fancyhead[CO]{\small\scshape\nouppercase{\rightmark}}
+\renewcommand{\headrulewidth}{0pt}
+\titleformat{\section}{\large\bfseries}{\thesection.}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{.55em}{}
+\titleformat{\paragraph}[runin]{\normalsize\itshape}{}{0pt}{}
+\titlespacing*{\section}{0pt}{2.8ex plus .4ex minus .2ex}{1.25ex}
+\titlespacing*{\subsection}{0pt}{2.2ex plus .3ex minus .2ex}{.9ex}
+\titlespacing*{\paragraph}{0pt}{1.6ex plus .2ex minus .1ex}{.55em}
+\captionsetup[table]{font=small,labelfont=sc,labelsep=period,
+                     position=top,skip=6pt}
+\numberwithin{equation}{section}
+\newtheoremstyle{result}{9pt plus 2pt}{7pt plus 2pt}{\itshape}{}
+  {\bfseries}{.}{.55em}{\thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont(#3)}}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\stephead}[1]{\par\smallskip\noindent\textit{#1.}\enspace\ignorespaces}
+\BeforeBeginEnvironment{theorem}{\Needspace{8\baselineskip}}
+\BeforeBeginEnvironment{lemma}{\Needspace{5\baselineskip}}
+\BeforeBeginEnvironment{proof}{\Needspace{3\baselineskip}}
+\AtBeginEnvironment{thebibliography}{\small\markboth{References}{References}}
+\AtBeginEnvironment{thebibliography}{\interlinepenalty=10000}
+\title{Lattice Isomorphism\\[.15em]via Positive Inner Products}
+\author{}
+\date{December 2026}
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begin{center}
+    {\fontsize{21}{25}\selectfont\bfseries
+      \@title\par}
+    \vspace{.9em}
+    {\normalsize\@date\par}
+  \end{center}\vspace{.55em}}
+\makeatother
+\renewenvironment{abstract}
+  {\begin{list}{}{\setlength{\leftmargin}{5.5mm}%
+     \setlength{\rightmargin}{5.5mm}\setlength{\topsep}{0pt}}
+   \item\relax\small\noindent\textsc{Abstract.}\enspace\ignorespaces}
+  {\end{list}\vspace{.25em}}
+
 \newcommand{\C}{\mathbb C}
 \newcommand{\Z}{\mathbb Z}
 \newcommand{\Q}{\mathbb Q}
@@ -24,29 +84,8 @@
 \newcommand{\Span}{\operatorname{span}_{\Q}}
 \newcommand{\Min}{\operatorname{Min}}
 
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
-\newtheorem{proposition}[theorem]{Proposition}
-\theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
-\newtheorem{remark}[theorem]{Remark}
-\setlength{\emergencystretch}{2em}
-\setlength{\parindent}{1.2em}
-\setlist{itemsep=3pt,topsep=5pt}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\color{ink}Lattice Isomorphism via Positive Inner Products}
-\fancyhead[R]{\small\color{ink}\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
-\raggedbottom
 \begin{document}
-\thispagestyle{plain}
-\begin{center}
-  {\small\sffamily\color{link} RESEARCH MANUSCRIPT \quad / \quad DECEMBER 2026\par}
-  \vspace{12pt}
-  {\LARGE\bfseries\color{ink} Lattice Isomorphism via Positive Inner Products\par}
-\end{center}
+\maketitle
 \begin{abstract}
 Given two positive definite rational Gram matrices of rank $n$ and
 total bit length $B$, we give a classical randomized algorithm for
@@ -59,19 +98,23 @@ For projections that continue the chain, the successive cosines are
 bounded by $1/2,1/3,1/4,\ldots$ even across orthogonal splits.
 We combine this estimate with two independent sample pools,
 a flag in a known finite rational group, and transport of full-rank
-sublattices. The numerical estimates use elementary inequalities and
-short tables of rational bounds.
+sublattices. We verify the numerical estimates by elementary inequalities
+and rational bounds.
+
+\par\smallskip\noindent
+\textit{Keywords.} Lattice isomorphism, quadratic forms, finite matrix groups,
+spherical codes.
 \end{abstract}
 
-\section{The comparison problem}\label{sec:intro}
-The lattice with Gram matrix $G$ is $\Z^n$ with inner product
+\section{Introduction}\label{sec:intro}
+For a positive definite rational Gram matrix $G$, equip $\Z^n$ with the inner product
 $\langle x,y\rangle_G=x^{\mathsf T}Gy$. Its integral isometries to
 a second lattice form the set
 \begin{equation}\label{eq:iso}
  \Iso(G_1,G_2)=\{U\in\GL_n(\Z): U^{\mathsf T}G_2U=G_1\}.
 \end{equation}
-For example, the following change of basis sends the source basis
-vectors to $p,q-p$ in the target basis $p,q$.
+In the following example the source basis maps to $p,q-p$ in the
+target basis $p,q$.
 \[
  G_1=\begin{pmatrix}2&1\\1&2\end{pmatrix},\qquad
  G_2=\begin{pmatrix}2&3\\3&6\end{pmatrix},\qquad
@@ -81,7 +124,7 @@ If a solution $U$ exists, the entire set is the coset $U\Aut(G_1)$,
 where $\Aut(G)=\Iso(G,G)$. For $G=I_n$ the signed permutations alone
 give $2^n n!$ solutions. We describe the group by generators.
 
-\begin{theorem}\label{thm:main}
+\begin{theorem}[Lattice isomorphism]\label{thm:main}
 Let $G_1,G_2$ be symmetric positive definite rational matrices of order
 $n$, with total binary input length $B$. A classical randomized algorithm
 using
@@ -94,19 +137,17 @@ nonempty. Within the same bound it can return elements of $\Aut(G_1)$
 which generate the full group with probability $1-2^{-\Omega(n)}$.
 \end{theorem}
 
-\paragraph{Why the rank threshold matters.}
-For a chosen vector $x$, points of a shortest layer with one fixed
-inner product against $x$ remain equidistant from the origin after
-projecting off $x$. On a large set we seek a class whose projection
+\paragraph{Geometric idea.}
+Project a shortest layer off a vector $x$. Points with the same inner
+product against $x$ still have a common length. We seek a class that
 retains at least half the current dimension. In a call of rank $d$ we
-use a positive inner product only if all strictly higher neighbours
-in any row, together with the centre of that row, span less than $d/5$
-dimensions. We also end the chain as soon as its rank falls to $d/5$.
-Thus the next retained high-rank class cannot lie among those strict
-neighbours when pulled back. This forces the next cosine $b$ to satisfy
-$b\le a/(1+a)$ if the preceding one was $a$. The rank $d$ in both tests
-stays fixed for the whole chain.
+use a positive score $a$ only if, in every row, the centre and its
+neighbours of score strictly above $a$ span fewer than $d/5$ dimensions.
+We stop at rank $d/5$. The next class that continues the chain cannot
+pull back entirely into those strict neighbours. Its cosine $b$ thus
+satisfies $b\le a/(1+a)$.
 
+\Needspace{5\baselineskip}
 Splitting the space introduces two other costs. The first is the
 choice of a compatible ordering of projection classes. We only need a
 pair of consecutive spaces in a flag at the first rank crossing.
@@ -114,7 +155,7 @@ The second is the compatibility of the local maps on the integral
 lattice. We retain the projected groups until the full-rank sublattice
 in their direct sum has been matched.
 
-\paragraph{Context and proof outline.}
+\paragraph{Related work.}
 Short-vector constraints enter the isometry algorithm of Plesken
 and Souvignier~\cite{ps}. Characteristic vector sets and graph
 canonization give canonical forms for positive definite
@@ -125,22 +166,26 @@ two pools of samples to list all isometries in $n^{n+o(n)}\poly(B)$
 time. In our recursion the next sampling distribution can depend on
 a group returned by a batch of earlier requests. We stop at
 each such request, recover the group and then sample afresh.
-This lets us combine compatible partial maps through their stabilizers. Sections~\ref{sec:batch}
+This lets us combine compatible partial maps through their stabilizers.
+
+\paragraph{Organization.}
+Sections~\ref{sec:batch}
 and~\ref{sec:geometry} describe the sampling and the geometric
 recursion. Sections~\ref{sec:flags}--\ref{sec:glue} give the requisite
 finite group algorithms. Section~\ref{sec:rate} bounds the cost along
 a branch. Section~\ref{sec:scalars} proves the numerical estimates.
 Section~\ref{sec:finish} sums the tree and proves the theorem.
 
-\section{Batches, witnesses and shortest layers}\label{sec:batch}
+\section{Preliminaries and batch comparison}\label{sec:batch}
 We view $(\Z^n,G)$ as a lattice in its rational span with inner product
 $x^{\mathsf T}Gy$. Orthogonal complements and projections $\pi_E$ below
 refer to this metric. All subspaces used for lattice operations are
 rational. A common denominator clears both input forms without changing
-\eqref{eq:iso}. Logarithms are binary unless written $\ln$. A call carries its basis maps so that a computed isometry can
+\eqref{eq:iso}. Logarithms are binary unless written $\ln$. A call carries its basis maps
+so that a computed isometry can
 be transported between coordinate systems.
 
-\paragraph{Common representatives.}
+\subsection{Common representatives and sample pools}
 For a batch of $M$ lattices $P_i$ of rank $s$, return a partition into
 classes, an integral isometry $f_i:P_i\to R$ to a representative of its
 class, and generators of a subgroup $J\le\Aut(R)$. An ordinary
@@ -201,7 +246,6 @@ walk. This takes time proportional to the leaf records up to polynomial
 factors. If two paths agree under $h$, their leaf maps conjugate $h$ into
 the recorded leaf stabilizer. Hence the coset recovered at the root
 contains $h$. Repeating a label never requires a quadratic list of edges.
-
 \end{proof}
 
 \paragraph{Amplification and compression.}
@@ -228,8 +272,8 @@ $O(s^2+\log(2M/\delta))$ independent products suffice with high
 probability. All maps along the way have polynomial-size entries because
 each preserves the known forms at its endpoints. At the root each generator is checked on the original source form.
 
-\subsection{Obtaining the layers}
-\begin{lemma}\label{lem:layers}
+\subsection{Projected shortest layers}
+\begin{lemma}[Complete shortest layers]\label{lem:layers}
 In rank $k$, all shortest nonzero vectors can be listed with
 probability at least $2/3$ in $2^{k+o(k)}\poly(B)$ bit time.
 The same bound applies to the ordered sequence obtained by projecting
@@ -269,7 +313,6 @@ basis. Diagonalize it rationally and write each positive diagonal entry
 $p/q=pq/q^2$. Express each binary power in $pq$ as one or two squares
 of integers. The resulting rational coordinates require polynomial bit
 length and leave lattice rank unchanged.
-
 \end{proof}
 
 \paragraph{A canonical base case at fixed rank.}
@@ -308,7 +351,7 @@ most $\lceil d/2\rceil$ goes directly to an ordinary call. At most
 one larger block remains. On that block use the following marked
 recursion, keeping the same $d$ until a new ordinary call begins.
 
-\subsection{The choices at a marked node}
+\subsection{Geometric recursion}
 Let $C$ be the current set of $N$ vectors, spanning a space $E$ of
 dimension $k$, all with length $\rho$. Write $\lambda$ for the
 minimum length at the original large layer. Initially $\rho=\lambda$.
@@ -322,7 +365,7 @@ When $5k\le d$, submit the whole block as an ordinary call and forget
 its mark. Otherwise, if $\log N\le\lceil\log(2d)\rceil^2$, use the
 complete graph on $C$ with edge colours given by inner products.
 Include the common squared norm. Canonize the graph and compute its
-group~\cite{canongraph,babai,wiebking}. Equal Gram tables induce a linear
+group~\cite{babai,canongraph,wiebking}. Equal Gram tables induce a linear
 isometry of the spans, since their nullspaces record all relations.
 The integer span $P_C$ of the marked vectors is a lattice.
 For the projected input lattice $L$ take the least positive integer
@@ -405,7 +448,7 @@ are at least $\lambda\ge\rho$. Indexing from $i=2$, we obtain
 $0<a_i\le 1/i$. A negative score in the second step would change
 $1-b$ to $1+b$ and destroy this inference for its magnitude.
 
-\subsection{Ending a chain of low-rank fibres}
+\subsection{Flag refinement for low-rank fibres}
 Suppose all classes defined by $\pi_W y$ have residual rank at most
 $v/2$. Wait for the batch on $W$ and use its maps to express the
 labels $\pi_W y$ in a common representative with group $J$.
@@ -436,7 +479,7 @@ this bound before the draws. With the group prepared, inspecting a
 draw costs one scan of the rows up to polynomial rank and bit factors
 and the subexponential overhead for group operations.
 
-\subsection{Processing the batch and returning to the lattice}
+\subsection{Batch processing and integral assembly}
 Each choice is sampled in two independent pools per input with the
 size of Lemma~\ref{lem:birthday}, repeated for amplification.
 Charge $N$ outcomes for an anchor, and at most $N/N'$ for a tied
@@ -499,7 +542,7 @@ decomposition of a semisimple algebra into simple ideals.
 Call an irreducible rational action primitive if it has no nontrivial
 direct sum decomposition permuted by the group.
 
-\begin{lemma}\label{lem:primitive}
+\begin{lemma}[Primitive rational groups]\label{lem:primitive}
 A finite faithful primitive rational group $P$ of degree $t$ has a
 spanning orbit of size $2^{O(\log^2(2t))}$. It contains a normal
 subgroup $D$ of log index $O(\sqrt t\log^2(2t))$ which is trivial or
@@ -635,7 +678,7 @@ vectors only to bound the number of trials.
 
 On this set the action is faithful. Stabilizer chains, uniform sampling
 by independent transversal choices and matrix lifts of permutations
-are available by permutation-group algorithms~\cite{sims,fhl}.
+are available by permutation-group algorithms~\cite{fhl,sims}.
 For a nested pair $A<A'$ colour each pair $(v,w)$ of domain vectors by
 \[
   (\langle v,\pi_Aw\rangle,\langle v,\pi_{A'}w\rangle).
@@ -646,7 +689,7 @@ orbit index in quasipolynomial time by string isomorphism~\cite{babai}.
 
 \subsection{An explicit block action}
 
-\begin{lemma}\label{lem:block}
+\begin{lemma}[Equivariant block decomposition]\label{lem:block}
 Fix one rational isotypic space $U$ of rank $e$ and write $J$ also
 for the image there. In randomized $2^{o(d)}\poly(B)$ time one can
 find a subgroup $H$ of index $b$, an $H$-isotypic space $T\subset U$
@@ -807,11 +850,11 @@ We compare such elements using the action on the coordinates of the
 ambient free module.
 
 Call the nonzero summands of a specified integral direct sum $P=\bigoplus_i P_i$
-its \emph{slots}. A finite group permutes them by linear isomorphisms.
+its \textit{slots}. A finite group permutes them by linear isomorphisms.
 The local group of $P_i$ is the image on $P_i$ of its setwise stabilizer.
-In this section \emph{small} means of size $2^{(\log(2n))^{O(1)}}$.
+In this section \textit{small} means of size $2^{(\log(2n))^{O(1)}}$.
 We use a small faithful permutation domain with matrix lifts for
-group operations~\cite{sims,fhl}. For the linear image, close an
+group operations~\cite{fhl,sims}. For the linear image, close an
 ordered basis of each slot, treated as one point, under the group.
 With $u$ slots and local orders at most $q$, this gives at most $u^2q$
 points. The same construction computes restriction kernels and lifts
@@ -847,7 +890,10 @@ Here $B$ includes the numerical action and lattice data.
 \end{lemma}
 
 \begin{proof}
-\emph{Kernels and ordered pieces.}
+We first separate the translations from the linear action and reduce
+to a transitive permutation group on the slots. We then treat large
+alternating quotients by local displacements.
+\stephead{Kernels and ordered pieces}
 Let $L$ be the kernel of the linear action on $P$. Its translation
 image $T=\eta(L)$ is an additive subgroup of $M$, invariant since
 $\eta(h\ell h^{-1})=h\eta(\ell)$ for $\ell\in L$.
@@ -882,7 +928,7 @@ For tied branches all the maps together form the desired coset.
 Take one witness and generate the stabilizer by the branch stabilizers
 and the differences of tied witnesses.
 
-\emph{Primitive permutation actions.}
+\stephead{Primitive permutation actions}
 Process distinct slot orbits in order. On a transitive orbit of size
 at least two take a maximal proper invariant partition, allowing
 singleton blocks, so the induced group on the $k$ blocks is primitive.
@@ -895,7 +941,7 @@ not containing the natural $A_k$, do the same using the order bound
 $2^{O(\sqrt{k}\log^2(2k))}$ from Mar\'oti~\cite{maroti}.
 A single slot only requires enumeration of its local group.
 
-\emph{The large alternating case.}
+\stephead{The large alternating case}
 Now $k>k_0$ and we may pass at index at most two to a group $G$
 with induced action $\pi:G\to A_k$ onto. Put $G_0=\ker\pi$.
 Each block contains $\ell=O(\log^3(2n))$ slots. Its internal group
@@ -933,7 +979,7 @@ binary string under the induced group~\cite{babai,canongraph,wiebking}.
 This ordered domain is identical for orbit-equivalent inputs.
 Pull the labelling coset back to $G$, including the action kernel.
 
-\emph{The fibre of the records.}
+\stephead{The fibre of the records}
 After the records have been canonized, solve
 $(d-1)z=\delta_d-\eta(d)$ in $M$ for their prescribed displacements
 $\delta_d$. The solutions form $z_0+M^N$ for a common normal form
@@ -993,7 +1039,7 @@ record differences supported on a few rows. Each such difference
 can have many images on the columns, and we will encode these
 images by cosets.
 
-\emph{Finding row operations of small support.}
+\stephead{Finding row operations of small support}
 For every orbit on row slots form a rooted tree using the maximal
 proper partitions above, recursively applying the construction to
 a child under its stabilizer and transporting it to the other children.
@@ -1049,7 +1095,7 @@ need be found. For every set $I$ of at most $s$ slots compute the
 kernel fixing its complement pointwise, and list its at most $s!q^s$
 linear actions. All these lists together are small.
 
-\emph{Comparing row differences.}
+\stephead{Comparing row differences}
 For $D=X\times G_C$ form the equivariant set
 \[
  {\cal D}(x)=\{(I,d,(d-1)x): |I|\le s,\ d\in X
@@ -1086,7 +1132,7 @@ The automorphisms returned with the labelling are exactly the record
 stabilizer in $D$, since preserving the distinguished coset forces
 membership in $D$.
 
-\emph{Finishing the comparison.}
+\stephead{Finishing the comparison}
 Solve the prescribed equations $(d-1)z=\delta_d$ in $M$ and choose
 a common normal form solution $z_0$. The fibre is $z_0+M^N$.
 For the record stabilizer $H'\le D$ use the group of pairs
@@ -1157,7 +1203,7 @@ perfect matching between two copies of the permutation domain.
 The group $H\times K$ acts on matchings by
 $(h,k)f_i=k f_i h^{-1}$. String canonization under this group and
 string transport to the canonical image give the matching label, maps
-and stabilizer in quasipolynomial time~\cite{canongraph,babai,wiebking}.
+and stabilizer in quasipolynomial time~\cite{babai,canongraph,wiebking}.
 Projecting the maps to the first coordinate gives precisely the desired
 cosets. This works also when $W$ is a product and $H$ links its two
 actions. A kernel on the data lifts back in full. The computation
@@ -1392,7 +1438,7 @@ draws an anchor and then a class with at most $N/N'$ choices. Hence
 $P'\le P+2s-s'$ and $F'\le F+s$. This cancellation lets us charge a
 witness to the dimensions it removes.
 
-\begin{lemma}\label{lem:chain}
+\begin{lemma}[Cost of a geometric chain]\label{lem:chain}
 At each position of the chain, up to a possible final angle step
 whose child has rank at most $d/5$, we have
 \begin{equation}\label{eq:potential}
@@ -1404,17 +1450,16 @@ of rank $r$ is assigned cost $3r$, each operation, including that final
 step and the cost of reaching it, has cost at most $3d+o(d)$.
 \end{lemma}
 
-\subsection{How much an angle or a witness costs}
+\subsection{Spherical code bounds for the two steps}
 Let $A(p,t)$ denote the maximum size of a set of unit vectors in
 $\R^p$ with all off-diagonal inner products at most $t$. For fixed
 $0<t\le 1/2$ the Kabatiansky--Levenshtein bound
 \cite[Theorem~4]{kl}, in the form of \cite[Eq.~(2.6)]{cz}, gives
 \begin{equation}\label{eq:rate}
- \log A(p,t)\le pR(t)+o(p),\qquad
- R(t)=(1+y)\log(1+y)-y\log y,\qquad
- y=\tfrac12\big((1-t^2)^{-1/2}-1\big).
+ \log A(p,t)\le pR(t)+o(p),
+ \qquad R(t)=(1+y)\log(1+y)-y\log y,
 \end{equation}
-Set $R(0)=0$. In fact $A(p,0)\le 2p$. For the Gram matrix of $M$
+where $y=\tfrac12\big((1-t^2)^{-1/2}-1\big)$. Set $R(0)=0$. In fact $A(p,0)\le 2p$. For the Gram matrix of $M$
 such points, each off-diagonal entry $z$ satisfies $z^2\le -z$.
 All entries together sum to a nonnegative number, so the squared
 Frobenius norm is at most $2M$. The trace--rank inequality gives
@@ -1537,15 +1582,18 @@ display. Their entire contribution to the increase of $F$ is at most
 \[
  O\left(d\sum_{i>I}\frac{\log(2i)}{i^2}\right)+o(d).
 \]
-The sum of the positive errors in the witness estimates is bounded
-by $\epsilon d+O_\epsilon(m_W\log(2d))+o(d)$, using
-\eqref{eq:uniform-rate} on the removed ranks. Indeed, the estimate
+Applying \eqref{eq:uniform-rate} on the removed ranks bounds the
+sum of positive errors in the witness estimates by
+\[
+ \epsilon d+O_\epsilon(m_W\log(2d))+o(d).
+\]
+Indeed, the estimate
 using the last angle when $w\ge d/5$ is needed at most five times,
 and every single angle estimate is uniform up to $o(d)$.
 Taking $d$ to infinity first, then $\epsilon$ to zero and $I$ to
 infinity, gives total error $o(d)$ uniformly for all prefixes.
 
-\subsection{Charging a dimension until it leaves}
+\subsection{Amortization over nested subspaces}
 The active spaces are nested, so choose an orthonormal basis of the
 initial $d$-space adapted to them. Charge every dimension $R(1/2)$
 initially. This pays for the initial $F=s$ up to $o(d)$. At angle $i$
@@ -1570,15 +1618,19 @@ $21/8+0.319<3$. When $j=1$ the departed dimensions have so far cost
 at most $6R(1/2)$ each, since $q(h)\le7/4\le5R(1/2)$. The additional
 $H_1$ gives $7R(1/2)<3$. This proves the second inequality.
 
-\subsection{Charging the actual requests}
-The following costs include the prefix leading to the operation.
+\subsection{Cost of recursive calls and assembly}
+The costs in Table~\ref{tab:work} include the prefix leading to each operation.
 They omit uniform $o(d)$ terms. In the flag case Lemma~\ref{lem:flag}
 bounds the number of possible adjacent pairs by $2^{w+o(d)}$ in
 total. A direction and a coarse class add a factor of at most $2N$.
-\begin{center}
-\begin{tabular}{@{}ll@{}}
+\par
+\begin{table}[htbp]
+\centering\small
+\caption{Doubled logarithmic costs along a geometric chain.}\label{tab:work}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}ll@{}}
 \toprule
-Operation & Doubled logarithmic cost\\
+\textit{Operation} & \textit{Doubled cost}\\
 \midrule
 Gram table and all row classes & $P+4s=F+3s$\\
 Side blocks, $W$ or a direct split after the anchor & $F+3k/2$\\
@@ -1587,14 +1639,14 @@ Ordinary children after the flag and class choices & $F+s+w+3v/2$\\
 Reading the rows for each flag sample & $F+s+w+2s$\\
 Small Gram graph and matching its lattice & $P+k$\\
 \bottomrule
-\end{tabular}
-\end{center}
-Indeed, a quadratic table costs $4s$ and an ordinary child of rank at
+\end{tabular*}
+\end{table}
+\noindent A quadratic table costs $4s$ and an ordinary child of rank at
 most $\lceil k/2\rceil$ costs at most $3k/2+O(1)$. After choosing a
 full fibre the prefix costs at most $F+s-s'$. Reading the selected
 row or scanning the points once per such choice fits within $P+4s$.
 The small graph has quasipolynomially many vertices in $d$, so its
-canonization and group computation \cite{canongraph,babai,wiebking} cost
+canonization and group computation \cite{babai,canongraph,wiebking} cost
 $2^{o(d)}$ times a polynomial in the bit length.
 Lemma~\ref{lem:slot} costs $k+o(d)$ to match the underlying lattice.
 By Lemma~\ref{lem:merge} the parent assembles only once per direct
@@ -1671,12 +1723,16 @@ positive and decreasing, so $E$ and $G$ are increasing and concave. In the origi
 \]
 The values at $t=0$ follow by continuity.
 
-The following table bounds the rates and derivatives. In each of
+Table~\ref{tab:rates} bounds the rates and derivatives. In each of
 the last three columns the integer shown is a lower bound on the
 scaled quantity in the heading. Adding one gives an upper bound. A dash
 indicates an unused entry.
-\[
-\begin{array}{c@{\qquad}r@{\qquad}r@{\qquad}r}
+\par
+\begin{table}[htbp]
+\centering\small
+\caption{Integer bounds for the spherical code rate and its derivative.}\label{tab:rates}
+\renewcommand{\arraystretch}{1.12}
+$\displaystyle \begin{array}{c@{\qquad}r@{\qquad}r@{\qquad}r}
 \toprule
 t & 10^8 z & 10^5 R(t) & 10^4 E'(\ell(t))\\
 \midrule
@@ -1692,9 +1748,9 @@ t & 10^8 z & 10^5 R(t) & 10^4 E'(\ell(t))\\
  1/25&99919967&509&\text{--}\\
  3/8 &92702481&24158&\text{--}\\
 \bottomrule
-\end{array}
-\]
-Here are rational checks for the entries. Square the two proposed
+\end{array}$
+\end{table}
+\noindent To check the entries, square the two proposed
 endpoints for $z$. For any logarithm write its argument as $2^b x$
 with $1\le x\le2$ and $b$ integral. Use $\ln 2$ from the same formula
 at $x=2$. With $v=(x-1)/(x+1)$, integration of the geometric series gives
@@ -1720,9 +1776,13 @@ minimum over the real line as
 \[
  -\frac{5b}{3}-\frac{(1/4-5m/3-b)^2}{4(3-m)}.
 \]
-The successive triples of slope, intercept and minimum are
-\[
-\begin{array}{rrr}
+Table~\ref{tab:chords} gives the values on the five intervals.
+\par
+\begin{table}[htbp]
+\centering\small
+\caption{Linear majorants and the minima of the resulting quadratics.}\label{tab:chords}
+\renewcommand{\arraystretch}{1.12}
+$\displaystyle \begin{array}{r@{\qquad}r@{\qquad}r}
 \toprule
  m& b&\text{minimum}\\
 \midrule
@@ -1732,9 +1792,9 @@ The successive triples of slope, intercept and minimum are
  24/25&-59/500&453/42500\\
  32/25&-119/500&1543/483750\\
 \bottomrule
-\end{array}
-\]
-All five minima are nonnegative, proving \eqref{eq:price}.
+\end{array}$
+\end{table}
+\noindent All five minima are nonnegative, proving \eqref{eq:price}.
 
 \subsection{The three series bounds}
 
@@ -1775,7 +1835,7 @@ Consequently, with $a=21/2$,
  &\ge (11/12)I_3(11)>.01117.
 \end{align*}
 The logarithm bounds above give $\ln21<3.044523$ and
-$\ln22>3.091042$. Summing the first nine rows gives
+$\ln22>3.091042$. Summing the first nine rows of Table~\ref{tab:rates} gives
 \[
  \sum_{i=2}^{10}r_i\le1.00376,\qquad
  .24524<\sum_{i=2}^{10}r_i/(i+1)<.24526.
@@ -1824,7 +1884,7 @@ $\delta_2\le\ln(4/3)<.288$. Hence
  <1.317+.6\cdot.260+.288(.6\cdot1.061-.337-.2\cdot1.096)<1.5.
 \]
 
-The tail covers $H_j$ when $j\ge2$. For $j=2$ the table gives
+The tail covers $H_j$ when $j\ge2$. For $j=2$ Table~\ref{tab:rates} gives
 $\sum_{m=4}^8r_m>.319>H_2$. For $m\ge j+2$ the two bounds by $f$
 imply $m^2 r_m\ge(j^2-1)r_j$. If $j\ge3$, we obtain
 \[
@@ -1852,7 +1912,7 @@ Using $h'_i\le1/2$ we find
  S_j+q(h)\le r_2+\tfrac74+\sum_{i=2}^j D(\ell(a_i)),
  \qquad D(v)=G(v)+.3E(v)-1.5v.
 \]
-This function is concave. With $\ln(25/24)>.04082$ the table gives
+This function is concave. With $\ln(25/24)>.04082$ Table~\ref{tab:rates} gives
 $D(v_5)<.06091+.3\cdot.083-1.5\cdot.04082<.025$.
 The two derivatives are bounded by
 \begin{align*}
@@ -1876,7 +1936,7 @@ Since $\prod_{i\ge5}(1-i^{-2})=4/5$,
 \end{align*}
 This completes \eqref{eq:scalar}.
 
-\section{From a chain to the entire computation}\label{sec:finish}
+\section{Proof of the main theorem}\label{sec:finish}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 Run the ordinary comparison of Section~\ref{sec:geometry} on the two
@@ -1901,7 +1961,7 @@ prefix where it is first determined. Its weight is measured there.
 The same applies to assembly after merging the child samples.
 At each level the weights sum to at most one.
 
-The table in Section~\ref{sec:rate} charges the work at a prefix
+Table~\ref{tab:work} charges the work at a prefix
 including the term $P$ in doubled logarithms. Thus the work of all
 prefixes at a fixed level is bounded by the largest ratio of local
 work to prefix weight. In particular, if a call of rank $d$ hands off
@@ -2007,138 +2067,140 @@ unsuccessful computation cannot certify a false isometry. The total
 bit time is $2^{3n/2+o(n)}\poly(B)$.
 \end{proof}
 
+\phantomsection
+\pdfbookmark[1]{References}{references}
 \begin{thebibliography}{99}
-
-\bibitem{ps}
-Wilhelm Plesken and Bernd Souvignier.
-\newblock Computing isometries of lattices.
-\newblock {\em Journal of Symbolic Computation}, 24:327--334, 1997.
-
-\bibitem{dshv}
-Mathieu Dutour~Sikiri{\'c}, Anna Haensch, John Voight, and Wessel P.~J. van
-  Woerden.
-\newblock A canonical form for positive definite matrices.
-\newblock In {\em Proceedings of the Fourteenth Algorithmic Number Theory
-  Symposium}, volume~4 of {\em The Open Book Series}, pages 179--195, 2020.
-
-\bibitem{hr}
-Ishay Haviv and Oded Regev.
-\newblock On the lattice isomorphism problem.
-\newblock In {\em Proceedings of SODA 2014}, pages 391--404, 2014.
-
-\bibitem{ajll}
-Divesh Aggarwal, Kaijie Jiang, Zihan Li and Yinchen Liu.
-\newblock An $n^{n+o(n)}$-time algorithm for the lattice isomorphism problem.
-\newblock \href{https://eprint.iacr.org/2026/1406}{Cryptology ePrint Archive,
-Paper 2026/1406}, 2026.
-
-\bibitem{minkowski}
-Hermann Minkowski.
-\newblock Zur Theorie der positiven quadratischen Formen.
-\newblock {\em Journal f{\"u}r die reine und angewandte Mathematik},
-  101:196--202, 1887.
+\setlength{\itemsep}{.4em}
+\setlength{\parsep}{0pt}
 
 \bibitem{adrs}
-Divesh Aggarwal, Daniel Dadush, Oded Regev, and Noah Stephens-Davidowitz.
-\newblock Solving the shortest vector problem in {$2^n$} time using discrete
-  {Gaussian} sampling.
-\newblock In {\em Proceedings of STOC 2015}, pages 733--742, 2015.
-\newblock Theorem numbering from the
-\href{https://arxiv.org/abs/1412.7994}{full version, arXiv:1412.7994}.
+D.~Aggarwal, D.~Dadush, O.~Regev, and N.~Stephens-Davidowitz.
+\href{https://doi.org/10.1145/2746539.2746606}{Solving the shortest vector
+problem in $2^n$ time using discrete Gaussian sampling}.
+In \emph{Proceedings of STOC}, pp.~733--742, 2015.
+Theorem numbers refer to the \href{https://arxiv.org/abs/1412.7994}{full version}.
 
-\bibitem{lll}
-A.~K. Lenstra, H.~W. Lenstra, and L.~Lov{\'a}sz.
-\newblock Factoring polynomials with rational coefficients.
-\newblock {\em Mathematische Annalen}, 261:515--534, 1982.
-
-\bibitem{mv}
-Daniele Micciancio and Panagiotis Voulgaris.
-\newblock A deterministic single exponential time algorithm for most lattice
-  problems based on {Voronoi} cell computations.
-\newblock {\em SIAM Journal on Computing}, 42:1364--1391, 2013.
-
-\bibitem{canongraph}
-L{\'a}szl{\'o} Babai.
-\newblock Canonical form for graphs in quasipolynomial time: Preliminary
-  report.
-\newblock In {\em Proceedings of STOC 2019}, pages 1237--1246, 2019.
-
-\bibitem{babai}
-L{\'a}szl{\'o} Babai.
-\newblock Graph isomorphism in quasipolynomial time.
-\newblock In {\em Proceedings of STOC 2016}, pages 684--697, 2016.
-
-\bibitem{wiebking}
-Daniel Wiebking.
-\newblock \href{https://doi.org/10.4230/LIPIcs.ICALP.2020.103}{Graph isomorphism in quasipolynomial time parameterized by treewidth}.
-\newblock In {\em Proceedings of ICALP 2020}, volume 168 of {\em LIPIcs}, pages
-  103:1--103:16, 2020.
+\bibitem{ajll}
+D.~Aggarwal, K.~Jiang, Z.~Li, and Y.~Liu.
+\href{https://eprint.iacr.org/2026/1406}{An $n^{n+o(n)}$-time algorithm
+for the lattice isomorphism problem}.
+\emph{Cryptology ePrint Archive}, Paper 2026/1406, 2026.
 
 \bibitem{asch}
-M. Aschbacher.
-\emph{Finite Group Theory}, 2nd ed., Cambridge University Press, 2000.
+M.~Aschbacher.
+\emph{Finite Group Theory}, 2nd ed.
+Cambridge University Press, 2000.
+
+\bibitem{bb}
+L.~Babai.
+\href{https://doi.org/10.1145/103418.103440}{Local expansion of vertex-transitive
+graphs and random generation in finite groups}.
+In \emph{Proceedings of STOC}, pp.~164--174, 1991.
+
+\bibitem{babai}
+L.~Babai.
+\href{https://arxiv.org/abs/1512.03547}{Graph isomorphism in quasipolynomial time}.
+In \emph{Proceedings of STOC}, pp.~684--697, 2016.
+
+\bibitem{canongraph}
+L.~Babai.
+\href{https://doi.org/10.1145/3313276.3316356}{Canonical form for graphs in
+quasipolynomial time: Preliminary report}.
+In \emph{Proceedings of STOC}, pp.~1237--1246, 2019.
+
+\bibitem{cz}
+H.~Cohn and Y.~Zhao.
+\href{https://arxiv.org/abs/1212.5966}{Sphere packing bounds via spherical codes}.
+\emph{Duke Mathematical Journal} \textbf{163} (2014), 1965--2002.
+
+\bibitem{dshv}
+M.~Dutour Sikiri{\'c}, A.~Haensch, J.~Voight, and W.~P.~J.~van Woerden.
+\href{https://doi.org/10.2140/obs.2020.4.179}{A canonical form for positive definite matrices}.
+In \emph{Proceedings of the Fourteenth Algorithmic Number Theory Symposium},
+The Open Book Series \textbf{4}, pp.~179--195, 2020.
+
+\bibitem{fhl}
+M.~L.~Furst, J.~E.~Hopcroft, and E.~M.~Luks.
+\href{https://hdl.handle.net/1813/6282}{Polynomial-time algorithms for permutation groups}.
+In \emph{Proceedings of FOCS}, pp.~36--41, 1980.
 
 \bibitem{gorenstein}
-D. Gorenstein.
+D.~Gorenstein.
 \emph{Finite Groups}. Harper \& Row, 1968.
 
-\bibitem{klgroups}
-P. Kleidman and M. Liebeck.
-\emph{The Subgroup Structure of the Finite Classical Groups}.
-Cambridge University Press, 1990.
-
-\bibitem{ls}
-Vicente Landazuri and Gary~M. Seitz.
-\newblock On the minimal degrees of projective representations of the finite
-  {Chevalley} groups.
-\newblock {\em Journal of Algebra}, 32:418--443, 1974.
-
-\bibitem{spin}
-A. S. Kleshchev and P. H. Tiep.
-Small-dimensional projective representations of symmetric and alternating
-groups. \emph{Algebra \& Number Theory} 6 (2012), 1773--1816.
+\bibitem{hr}
+I.~Haviv and O.~Regev.
+\href{https://doi.org/10.1137/1.9781611973402.29}{On the lattice isomorphism problem}.
+In \emph{Proceedings of SODA}, pp.~391--404, 2014.
 
 \bibitem{jk}
-G. James and A. Kerber.
+G.~James and A.~Kerber.
 \emph{The Representation Theory of the Symmetric Group}.
 Addison-Wesley, 1981.
 
+\bibitem{kl}
+G.~A.~Kabatiansky and V.~I.~Levenshtein.
+\href{https://www.mathnet.ru/eng/ppi1518}{On bounds for packings on a sphere and in space}.
+\emph{Problems of Information Transmission} \textbf{14} (1978), 1--17.
+
+\bibitem{klgroups}
+P.~Kleidman and M.~Liebeck.
+\emph{The Subgroup Structure of the Finite Classical Groups}.
+Cambridge University Press, 1990.
+
+\bibitem{spin}
+A.~S.~Kleshchev and P.~H.~Tiep.
+Small-dimensional projective representations of symmetric and alternating groups.
+\emph{Algebra \& Number Theory} \textbf{6} (2012), 1773--1816.
+
+\bibitem{ls}
+V.~Landazuri and G.~M.~Seitz.
+\href{https://doi.org/10.1016/0021-8693(74)90150-1}{On the minimal degrees of
+projective representations of the finite Chevalley groups}.
+\emph{Journal of Algebra} \textbf{32} (1974), 418--443.
+
 \bibitem{covers}
-C. Lassueur and N. Mazza.
+C.~Lassueur and N.~Mazza.
 Endotrivial modules for the Schur covers of the symmetric and alternating groups.
-\emph{Algebras and Representation Theory} 18 (2015), 1321--1335.
+\emph{Algebras and Representation Theory} \textbf{18} (2015), 1321--1335.
 
-\bibitem{bb}
-L{\'a}szl{\'o} Babai.
-\newblock Local expansion of vertex-transitive graphs and random generation in
-  finite groups.
-\newblock In {\em Proceedings of STOC 1991}, pages 164--174, 1991.
-
-\bibitem{sims}
-Charles~C. Sims.
-\newblock Computational methods in the study of permutation groups.
-\newblock In John Leech, editor, {\em Computational Problems in Abstract
-  Algebra}, pages 169--183. Pergamon, 1970.
-
-\bibitem{fhl}
-Merrick~L. Furst, John~E. Hopcroft, and Eugene~M. Luks.
-\newblock Polynomial-time algorithms for permutation groups.
-\newblock In {\em Proceedings of FOCS 1980}, pages 36--41, 1980.
+\bibitem{lll}
+A.~K.~Lenstra, H.~W.~Lenstra, Jr., and L.~Lov{\'a}sz.
+\href{https://doi.org/10.1007/BF01457454}{Factoring polynomials with rational coefficients}.
+\emph{Mathematische Annalen} \textbf{261} (1982), 515--534.
 
 \bibitem{maroti}
-Attila Mar{\'o}ti.
-\newblock On the orders of primitive groups.
-\newblock {\em Journal of Algebra}, 258:631--640, 2002.
+A.~Mar{\'o}ti.
+\href{https://users.renyi.hu/~maroti/primitive.pdf}{On the orders of primitive groups}.
+\emph{Journal of Algebra} \textbf{258} (2002), 631--640.
 
-\bibitem{kl}
-G.~A. Kabatiansky and V.~I. Levenshtein.
-\newblock On bounds for packings on a sphere and in space.
-\newblock {\em Problems of Information Transmission}, 14:1--17, 1978.
+\bibitem{mv}
+D.~Micciancio and P.~Voulgaris.
+\href{https://doi.org/10.1137/100811970}{A deterministic single exponential time
+algorithm for most lattice problems based on Voronoi cell computations}.
+\emph{SIAM Journal on Computing} \textbf{42} (2013), 1364--1391.
 
-\bibitem{cz}
-Henry Cohn and Yufei Zhao.
-\newblock \href{https://arxiv.org/abs/1212.5966}{Sphere packing bounds via spherical codes}.
-\newblock {\em Duke Mathematical Journal}, 163:1965--2002, 2014.
+\bibitem{minkowski}
+H.~Minkowski.
+\href{https://doi.org/10.1515/crll.1887.101.196}{Zur Theorie der positiven quadratischen Formen}.
+\emph{Journal f{\"u}r die reine und angewandte Mathematik} \textbf{101} (1887), 196--202.
 
+\bibitem{ps}
+W.~Plesken and B.~Souvignier.
+\href{https://doi.org/10.1006/jsco.1996.0130}{Computing isometries of lattices}.
+\emph{Journal of Symbolic Computation} \textbf{24} (1997), 327--334.
+
+\bibitem{sims}
+C.~C.~Sims.
+\href{https://doi.org/10.1016/B978-0-08-012975-4.50020-5}{Computational methods
+in the study of permutation groups}.
+In J.~Leech, ed., \emph{Computational Problems in Abstract Algebra},
+pp.~169--183. Pergamon, 1970.
+
+\bibitem{wiebking}
+D.~Wiebking.
+\href{https://doi.org/10.4230/LIPIcs.ICALP.2020.103}{Graph isomorphism in
+quasipolynomial time parameterized by treewidth}.
+In \emph{Proceedings of ICALP}, LIPIcs \textbf{168}, pp.~103:1--103:16, 2020.
 \end{thebibliography}
 \end{document}
